@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CareSync — Platform Kesehatan Terpadu</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F8FA;--bg2:#FFFFFF;--bg3:#F0F2F5;--bg4:#E8EBF0;
+  --text:#0F1117;--text2:#4A5568;--text3:#8896A8;
+  --border:#E2E8F0;--border2:#CBD5E0;
+  --t50:#E1F5EE;--t100:#9FE1CB;--t200:#5DCAA5;--t400:#1D9E75;--t600:#0F6E56;--t800:#085041;
+  --b50:#E6F1FB;--b100:#B5D4F4;--b400:#378ADD;--b600:#185FA5;--b800:#0C447C;
+  --a50:#FAEEDA;--a100:#FAC775;--a400:#BA7517;--a600:#854F0B;
+  --r50:#FCEBEB;--r100:#F7C1C1;--r400:#E24B4A;--r600:#A32D2D;
+  --c50:#FAECE7;--c200:#F0997B;--c400:#D85A30;--c600:#993C1D;
+  --radius:10px;--radius-lg:14px;--shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 12px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.04);
+  --shadow-lg:0 12px 32px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.06);
+}
+/* ─── ELDERLY MODE VARIABLES ─── */
+body.elderly-mode{
+  --radius:14px;--radius-lg:18px;
+  font-size:18px!important;
+}
+body.elderly-mode .nl{font-size:15px;padding:10px 16px;gap:7px}
+body.elderly-mode .nl i{font-size:20px}
+body.elderly-mode .nav{height:68px}
+body.elderly-mode .pg{padding:24px 20px}
+body.elderly-mode .vn{font-size:32px}
+body.elderly-mode .vl{font-size:15px}
+body.elderly-mode .vt{font-size:13px}
+body.elderly-mode .pill{font-size:13px;padding:5px 12px}
+body.elderly-mode .ct{font-size:16px}
+body.elderly-mode .ca{font-size:15px}
+body.elderly-mode .sec-title{font-size:24px}
+body.elderly-mode .sec-sub{font-size:16px}
+body.elderly-mode .btn-pri,.elderly-mode .btn-sec,.elderly-mode .btn-out,.elderly-mode .btn-danger{font-size:16px;padding:13px 20px;border-radius:12px}
+body.elderly-mode .list-row{padding:14px 18px;gap:14px}
+body.elderly-mode .list-row *{font-size:15px}
+body.elderly-mode .form-input,.elderly-mode .form-select{font-size:16px;padding:13px 15px}
+body.elderly-mode .form-label{font-size:15px}
+body.elderly-mode .hist-item{padding:16px 18px;margin-bottom:10px}
+body.elderly-mode .alert-banner p{font-size:16px}
+body.elderly-mode .mb{font-size:16px;padding:14px 16px}
+body.elderly-mode .chat-fi{font-size:16px;padding:12px 16px}
+body.elderly-mode .tab{font-size:14px;padding:8px 18px}
+body.elderly-mode .stat-n{font-size:28px}
+body.elderly-mode .stat-l{font-size:14px}
+body.elderly-mode .sett-item{padding:16px 20px}
+body.elderly-mode .sett-item span{font-size:16px}
+body.elderly-mode .mc{font-size:18px}
+body.elderly-mode .aday{font-size:14px}
+body.elderly-mode .anum{font-size:14px}
+body.elderly-mode .risk-card div{font-size:14px}
+body.elderly-mode .risk-card .rfill+div{font-size:26px}
+body.elderly-mode .vcard{padding:20px}
+body.elderly-mode .vi{width:48px;height:48px}
+body.elderly-mode .vi i{font-size:22px}
+
+/* ─── VOICE GUIDE BUTTON ─── */
+.voice-btn{position:fixed;bottom:80px;right:20px;width:52px;height:52px;border-radius:50%;background:var(--b400);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-lg);z-index:300;transition:all .2s;display:none}
+.voice-btn.visible{display:flex}
+.voice-btn:hover{background:var(--b600);transform:scale(1.08)}
+.voice-btn i{color:#fff;font-size:22px}
+
+/* ─── PRIVACY BADGE ─── */
+.privacy-badge{display:inline-flex;align-items:center;gap:5px;background:var(--t50);border:1px solid var(--t200);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:600;color:var(--t600)}
+
+/* ─── AI DISCLAIMER ─── */
+.ai-disclaimer{background:var(--b50);border:1px solid var(--b100);border-radius:var(--radius);padding:11px 14px;display:flex;align-items:flex-start;gap:9px;margin-top:12px}
+.ai-disclaimer i{color:var(--b400);font-size:16px;flex-shrink:0;margin-top:1px}
+.ai-disclaimer p{font-size:12px;color:var(--b600);line-height:1.6}
+
+/* ─── INTERNATIONAL CARD ─── */
+.intl-card{background:linear-gradient(135deg,var(--b50),var(--t50));border:1px solid var(--b100);border-radius:var(--radius-lg);padding:16px;cursor:pointer;transition:all .18s;box-shadow:var(--shadow)}
+.intl-card:hover{box-shadow:var(--shadow-md);transform:translateY(-1px)}
+
+/* ─── ELDERLY TOGGLE PILL ─── */
+.elderly-toggle-wrap{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:5px 12px;cursor:pointer;transition:all .15s}
+.elderly-toggle-wrap:hover{background:var(--bg4)}
+.elderly-toggle-wrap span{font-size:12px;font-weight:500;color:var(--text2)}
+.elderly-toggle-wrap i{font-size:15px;color:var(--text2)}
+
+html,body{height:100%;font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+
+/* ─── LAYOUT ─── */
+.app{display:flex;flex-direction:column;min-height:100vh}
+.nav{background:var(--bg2);border-bottom:1px solid var(--border);height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
+.main{flex:1;overflow-y:auto}
+.pg{display:none;padding:22px 20px;max-width:1100px;margin:0 auto;animation:fadeUp .2s ease}
+.pg.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── NAV ─── */
+.logo{display:flex;align-items:center;gap:9px;cursor:pointer;text-decoration:none}
+.logo-mark{width:32px;height:32px;background:var(--t400);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.logo-mark i{color:#fff;font-size:16px}
+.logo-name{font-size:15px;font-weight:600;color:var(--text);letter-spacing:-.3px}
+.logo-name span{color:var(--t400)}
+.navlinks{display:flex;gap:2px}
+.nl{display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:400;color:var(--text2);border:none;background:transparent;cursor:pointer;transition:all .15s;white-space:nowrap}
+.nl i{font-size:16px}
+.nl:hover{background:var(--bg3);color:var(--text)}
+.nl.on{background:var(--t50);color:var(--t600);font-weight:500}
+.nav-r{display:flex;align-items:center;gap:6px}
+.nb{width:34px;height:34px;border-radius:9px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);position:relative;transition:background .15s}
+.nb:hover{background:var(--bg3)}
+.ndot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--r400);border:2px solid var(--bg2)}
+.ava{width:32px;height:32px;border-radius:50%;background:var(--t100);color:var(--t800);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid var(--t200)}
+
+/* ─── GRID UTILS ─── */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.g21{display:grid;grid-template-columns:1fr 310px;gap:16px;margin-bottom:16px}
+.gstack{display:flex;flex-direction:column;gap:14px}
+
+/* ─── CARDS ─── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow);overflow:hidden}
+.ch{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.ct{font-size:13px;font-weight:600;color:var(--text)}
+.ca{font-size:12px;color:var(--t400);border:none;background:none;cursor:pointer;font-weight:500}
+.ca:hover{text-decoration:underline}
+.cp{padding:14px 16px}
+
+/* ─── VITAL CARDS ─── */
+.vcard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:15px;cursor:pointer;transition:all .18s;box-shadow:var(--shadow)}
+.vcard:hover{border-color:var(--t200);box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.vtop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:11px}
+.vi{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.vi i{font-size:17px}
+.vn{font-size:24px;font-weight:600;color:var(--text);line-height:1}
+.vu{font-size:11px;color:var(--text2);margin-left:2px}
+.vl{font-size:12px;color:var(--text2);margin-top:3px}
+.vt{font-size:11px;margin-top:7px;display:flex;align-items:center;gap:3px}
+
+/* ─── PILLS ─── */
+.pill{font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px;letter-spacing:.2px}
+.p-ok{background:var(--t50);color:var(--t600)}
+.p-warn{background:var(--a50);color:var(--a600)}
+.p-bad{background:var(--r50);color:var(--r600)}
+
+/* ─── ALERT BANNER ─── */
+.alert-banner{background:var(--a50);border:1px solid var(--a100);border-radius:var(--radius);padding:12px 15px;display:flex;align-items:flex-start;gap:11px;margin-bottom:16px}
+.alert-banner i{color:var(--a400);font-size:18px;flex-shrink:0;margin-top:1px}
+.alert-banner p{font-size:13px;color:var(--a600);flex:1;line-height:1.55}
+.alert-x{background:none;border:none;cursor:pointer;color:var(--a400);font-size:17px;padding:0;flex-shrink:0;line-height:1}
+
+/* ─── LISTS ─── */
+.list-row{display:flex;align-items:center;gap:11px;padding:10px 16px;border-bottom:1px solid var(--border)}
+.list-row:last-child{border-bottom:none}
+
+/* ─── ACTIVITY BARS ─── */
+.abar{display:flex;align-items:center;gap:8px;padding:5px 16px}
+.aday{font-size:11px;color:var(--text3);width:26px;flex-shrink:0}
+.atrack{flex:1;height:7px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.afill{height:100%;border-radius:4px;background:var(--t400);transition:width .6s ease}
+.anum{font-size:11px;color:var(--text2);width:42px;text-align:right}
+
+/* ─── DEVICE ROW ─── */
+.dev-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* ─── RISK CARDS ─── */
+.risk-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;cursor:pointer;transition:all .18s;box-shadow:var(--shadow)}
+.risk-card:hover{border-color:var(--t200);box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.rbar{height:6px;background:var(--bg3);border-radius:3px;margin:10px 0 7px;overflow:hidden}
+.rfill{height:100%;border-radius:3px}
+
+/* ─── DOC CARDS ─── */
+.doc-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;cursor:pointer;transition:all .18s;box-shadow:var(--shadow)}
+.doc-card:hover{border-color:var(--t200);box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.da{display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:14px;font-weight:600;flex-shrink:0}
+
+/* ─── STAT BOX ─── */
+.stat{background:var(--bg3);border-radius:10px;padding:13px;text-align:center;border:1px solid var(--border)}
+.stat-n{font-size:22px;font-weight:600;color:var(--text)}
+.stat-l{font-size:12px;color:var(--text2);margin-top:2px}
+
+/* ─── HIST ITEMS ─── */
+.hist-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px;display:flex;align-items:center;gap:12px;margin-bottom:8px;box-shadow:var(--shadow);transition:box-shadow .15s;cursor:pointer}
+.hist-item:hover{box-shadow:var(--shadow-md)}
+
+/* ─── MED CHECK ─── */
+.med-chk{width:22px;height:22px;border-radius:50%;border:2px solid var(--border2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;background:none}
+.med-chk.done{background:var(--t400);border-color:var(--t400)}
+.med-chk.done i{color:#fff;font-size:11px}
+
+/* ─── BUTTONS ─── */
+.btn-pri{padding:9px 16px;border-radius:9px;background:var(--t400);color:#fff;font-size:13px;font-weight:500;border:none;cursor:pointer;transition:all .15s;font-family:inherit}
+.btn-pri:hover{background:var(--t600);transform:translateY(-1px)}
+.btn-pri:active{transform:translateY(0)}
+.btn-sec{padding:9px 16px;border-radius:9px;background:var(--t50);color:var(--t600);font-size:13px;font-weight:500;border:1px solid var(--t200);cursor:pointer;transition:all .15s;font-family:inherit}
+.btn-sec:hover{background:var(--t100)}
+.btn-out{padding:9px 16px;border-radius:9px;background:var(--bg2);color:var(--text2);font-size:13px;border:1px solid var(--border2);cursor:pointer;transition:all .15s;font-family:inherit}
+.btn-out:hover{background:var(--bg3)}
+.btn-danger{padding:9px 16px;border-radius:9px;background:var(--r400);color:#fff;font-size:13px;font-weight:500;border:none;cursor:pointer;transition:all .15s;font-family:inherit}
+.btn-danger:hover{background:var(--r600)}
+
+/* ─── FORM ─── */
+.form-row{display:flex;flex-direction:column;gap:5px;margin-bottom:13px}
+.form-label{font-size:12px;font-weight:500;color:var(--text2)}
+.form-input,.form-select{padding:9px 12px;border:1px solid var(--border2);border-radius:9px;font-size:13px;font-family:inherit;background:var(--bg2);color:var(--text);outline:none;width:100%;transition:border-color .15s}
+.form-input:focus,.form-select:focus{border-color:var(--t400);box-shadow:0 0 0 3px rgba(29,158,117,.1)}
+
+/* ─── CHAT ─── */
+.chat-msgs{padding:14px 16px;display:flex;flex-direction:column;gap:10px;height:260px;overflow-y:auto;background:var(--bg)}
+.msg{max-width:80%}
+.md{align-self:flex-start}
+.mm{align-self:flex-end}
+.mb{padding:10px 13px;border-radius:14px;font-size:13px;line-height:1.55}
+.md .mb{background:var(--bg2);color:var(--text);border-radius:4px 14px 14px 14px;border:1px solid var(--border)}
+.mm .mb{background:var(--t400);color:#fff;border-radius:14px 4px 14px 14px}
+.mt{font-size:11px;color:var(--text3);margin-top:3px;padding:0 2px}
+.mm .mt{text-align:right}
+.typing-wrap{display:flex;gap:5px;align-items:center;padding:10px 13px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--text3);animation:blink 1.2s infinite}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.chat-input-row{padding:11px 14px;border-top:1px solid var(--border);display:flex;gap:8px;background:var(--bg2)}
+.chat-fi{flex:1;border:1px solid var(--border2);border-radius:9px;padding:8px 13px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--text);outline:none;transition:border-color .15s}
+.chat-fi:focus{border-color:var(--t400)}
+.chat-send{width:36px;height:36px;border-radius:9px;background:var(--t400);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s}
+.chat-send:hover{background:var(--t600)}
+.chat-send i{color:#fff;font-size:16px}
+
+/* ─── TOGGLE ─── */
+.toggle{width:40px;height:22px;border-radius:11px;background:var(--border2);position:relative;cursor:pointer;border:none;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--t400)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle.on::after{left:21px}
+
+/* ─── TABS ─── */
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:400;border:1px solid var(--border);background:var(--bg2);color:var(--text2);cursor:pointer;transition:all .15s}
+.tab.on{background:var(--t50);color:var(--t600);border-color:var(--t200);font-weight:500}
+.tab:hover:not(.on){background:var(--bg3)}
+
+/* ─── SETTINGS ─── */
+.sett-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s}
+.sett-item:last-child{border-bottom:none}
+.sett-item:hover{background:var(--bg3)}
+
+/* ─── MODAL ─── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(15,17,23,.45);z-index:500;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.overlay.show{display:flex}
+.modal{background:var(--bg2);border-radius:var(--radius-lg);width:440px;max-width:96vw;box-shadow:var(--shadow-lg);animation:modalIn .2s ease;border:1px solid var(--border);overflow:hidden}
+@keyframes modalIn{from{opacity:0;transform:scale(.97) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.mh{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg2)}
+.mc{font-size:15px;font-weight:600;color:var(--text)}
+.mx{background:none;border:none;cursor:pointer;color:var(--text2);font-size:20px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:7px;transition:background .12s;line-height:1}
+.mx:hover{background:var(--bg3)}
+.mbody{padding:16px;max-height:70vh;overflow-y:auto}
+.mfooter{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px;background:var(--bg2)}
+
+/* ─── NOTIF PANEL ─── */
+.notif-panel{position:fixed;top:60px;right:16px;width:310px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);z-index:400;box-shadow:var(--shadow-lg);overflow:hidden;animation:fadeUp .18s ease}
+.ni{display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s}
+.ni:hover{background:var(--bg3)}
+.ni:last-child{border-bottom:none}
+.ni-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:500;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1}
+
+/* ─── UTILS ─── */
+.sec-title{font-size:18px;font-weight:600;color:var(--text);margin-bottom:3px}
+.sec-sub{font-size:13px;color:var(--text2);margin-bottom:16px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.online-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;color:var(--t400)}
+.online-dot{width:6px;height:6px;border-radius:50%;background:var(--t400)}
+.offline-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--text3)}
+.offline-dot{width:6px;height:6px;border-radius:50%;background:var(--text3)}
+
+
+/* ─── UX IMPROVEMENT PATCH: ACCESSIBILITY, SENIOR MODE & TRUST ─── */
+.skip-link{position:absolute;left:12px;top:-48px;background:var(--text);color:#fff;padding:10px 14px;border-radius:10px;z-index:10000;text-decoration:none;font-weight:600;transition:top .2s}
+.skip-link:focus{top:12px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,.vcard:focus-visible,.doc-card:focus-visible,.hist-item:focus-visible{outline:3px solid rgba(55,138,221,.45);outline-offset:3px}
+.trust-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.trust-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:11px 13px;display:flex;gap:10px;align-items:flex-start;box-shadow:var(--shadow)}
+.trust-item i{font-size:18px;flex-shrink:0;margin-top:1px;color:var(--t400)}
+.trust-item b{display:block;font-size:12px;color:var(--text);margin-bottom:2px}
+.trust-item span{display:block;font-size:12px;color:var(--text2);line-height:1.45}
+.action-hub{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.action-card{border:none;border-radius:var(--radius-lg);padding:16px;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;font-family:inherit;box-shadow:var(--shadow);transition:all .18s;background:var(--bg2);border:1px solid var(--border)}
+.action-card:hover{transform:translateY(-1px);box-shadow:var(--shadow-md);border-color:var(--t200)}
+.action-card i{font-size:24px;flex-shrink:0}.action-card b{display:block;font-size:14px;color:var(--text);margin-bottom:2px}.action-card span{font-size:12px;color:var(--text2);line-height:1.45}.action-card.danger{background:var(--r50);border-color:var(--r100)}.action-card.danger i,.action-card.danger b{color:var(--r600)}
+.doctor-verified{background:var(--t50);border:1px solid var(--t200);border-radius:var(--radius-lg);padding:14px 16px;margin-bottom:14px;display:flex;gap:12px;align-items:flex-start}.doctor-verified i{font-size:22px;color:var(--t600);flex-shrink:0}.doctor-verified b{font-size:13px;color:var(--t800)}.doctor-verified p{font-size:12px;color:var(--t600);line-height:1.6;margin-top:3px}
+.consent-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;box-shadow:var(--shadow);margin-bottom:16px}.consent-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}.consent-row:last-child{border-bottom:none;padding-bottom:0}.consent-row b{font-size:13px;color:var(--text)}.consent-row span{display:block;font-size:12px;color:var(--text2);line-height:1.45;margin-top:2px}
+.mobile-bottom-nav{display:none;position:fixed;left:12px;right:12px;bottom:12px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow-lg);z-index:250;padding:7px;gap:4px}.mobile-bottom-nav button{flex:1;border:none;background:transparent;border-radius:14px;padding:8px 4px;font-family:inherit;font-size:11px;color:var(--text2);cursor:pointer}.mobile-bottom-nav button i{display:block;font-size:20px;margin-bottom:2px}.mobile-bottom-nav button.on{background:var(--t50);color:var(--t600);font-weight:600}
+body.elderly-mode .action-hub{grid-template-columns:1fr}body.elderly-mode .action-card{padding:20px}body.elderly-mode .action-card i{font-size:30px}body.elderly-mode .action-card b{font-size:18px}body.elderly-mode .action-card span{font-size:15px}body.elderly-mode .trust-strip{grid-template-columns:1fr}body.elderly-mode .trust-item b{font-size:16px}body.elderly-mode .trust-item span{font-size:14px}body.elderly-mode .doctor-verified b{font-size:17px}body.elderly-mode .doctor-verified p{font-size:15px}
+@media (max-width:900px){.nav{padding:0 14px}.navlinks{display:none}.g4,.g2,.g21,.trust-strip,.action-hub{grid-template-columns:1fr}.g21{display:grid}.pg{padding:18px 14px 92px}.mobile-bottom-nav{display:flex}.voice-btn{bottom:92px}.notif-panel{right:12px;left:12px;width:auto}.modal{width:calc(100vw - 24px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+<div class="app">
+
+<!-- ══ NAV ══ -->
+<nav class="nav">
+  <a class="logo" onclick="nav('dash');return false" href="#">
+    <div class="logo-mark"><i class="ti ti-heartbeat"></i></div>
+    <span class="logo-name">Care<span>Sync</span></span>
+  </a>
+  <div class="navlinks">
+    <button class="nl on" data-p="dash" onclick="nav('dash')"><i class="ti ti-layout-dashboard"></i>Beranda</button>
+    <button class="nl" data-p="ai" onclick="nav('ai')"><i class="ti ti-brain"></i>Analisis AI</button>
+    <button class="nl" data-p="tele" onclick="nav('tele')"><i class="ti ti-video"></i>Telemedicine</button>
+    <button class="nl" data-p="hist" onclick="nav('hist')"><i class="ti ti-chart-line"></i>Riwayat</button>
+    <button class="nl" data-p="prof" onclick="nav('prof')"><i class="ti ti-user"></i>Profil</button>
+  </div>
+  <div class="nav-r">
+    <div class="elderly-toggle-wrap" onclick="toggleElderlyMode()" id="elderlyToggleBtn" title="Mode Lansia">
+      <i class="ti ti-accessibility"></i>
+      <span id="elderlyToggleLabel">Mode Lansia</span>
+    </div>
+    <button class="nb" onclick="toggleNotif()" title="Notifikasi">
+      <i class="ti ti-bell" style="font-size:18px"></i>
+      <span class="ndot" id="ndot"></span>
+    </button>
+    <div class="ava" onclick="nav('prof')">AR</div>
+  </div>
+</nav>
+
+<!-- ══ NOTIFICATION PANEL ══ -->
+<div id="notif-panel" style="display:none" class="notif-panel">
+  <div style="padding:11px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+    <span style="font-size:13px;font-weight:600">Notifikasi</span>
+    <button class="ca" onclick="clearNotifs()">Tandai semua dibaca</button>
+  </div>
+  <div class="ni" onclick="openVitalModal('heart');hideNotif()">
+    <div class="ni-dot" style="background:var(--a400)"></div>
+    <div><div style="font-size:13px;color:var(--text)">Detak jantung di atas normal</div><div style="font-size:12px;color:var(--text2);margin-top:2px">94 bpm terdeteksi · 14 menit lalu</div></div>
+  </div>
+  <div class="ni" onclick="toast('Pengingat: Metformin 500mg — Siang 12:00');hideNotif()">
+    <div class="ni-dot" style="background:var(--b400)"></div>
+    <div><div style="font-size:13px;color:var(--text)">Pengingat: Metformin 500mg</div><div style="font-size:12px;color:var(--text2);margin-top:2px">Jadwal minum siang · 12:00</div></div>
+  </div>
+  <div class="ni" onclick="openChat('ds');hideNotif()">
+    <div class="ni-dot" style="background:var(--t400)"></div>
+    <div><div style="font-size:13px;color:var(--text)">Konsultasi dimulai 15:30</div><div style="font-size:12px;color:var(--text2);margin-top:2px">dr. Devi Sari menunggu · Hari ini</div></div>
+  </div>
+</div>
+
+<div class="main" id="main-content" role="main">
+
+<!-- ══════════ BERANDA ══════════ -->
+<div class="pg on" id="pg-dash">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px">
+    <div>
+      <div class="sec-title" style="margin-bottom:2px">Selamat pagi, Ahmad Rizki 👋</div>
+      <div style="font-size:13px;color:var(--text2)">Selasa, 12 Mei 2026 · <span style="color:var(--t400);font-weight:500">● Wearable terhubung</span></div>
+    </div>
+    <button class="btn-danger" style="display:flex;align-items:center;gap:6px" onclick="openSOS()">
+      <i class="ti ti-urgent" style="font-size:16px"></i> Darurat
+    </button>
+  </div>
+
+  <div class="alert-banner" id="alertBox" role="status" aria-live="polite">
+    <i class="ti ti-alert-triangle"></i>
+    <p>AI mendeteksi detak jantung sedikit tinggi sejak 2 jam lalu. Disarankan istirahat dan kurangi kafein.</p>
+    <button class="alert-x" onclick="this.closest('#alertBox').style.display='none'" aria-label="Tutup peringatan">✕</button>
+  </div>
+
+  <div class="trust-strip" aria-label="Ringkasan keamanan dan akurasi">
+    <div class="trust-item"><i class="ti ti-shield-lock"></i><div><b>Data medis terenkripsi</b><span>Kontrol izin berbagi data tersedia di Profil.</span></div></div>
+    <div class="trust-item"><i class="ti ti-stethoscope"></i><div><b>AI perlu validasi dokter</b><span>Insight berisiko sedang/tinggi diarahkan ke konsultasi.</span></div></div>
+    <div class="trust-item"><i class="ti ti-accessibility"></i><div><b>Mode Lansia aktif opsional</b><span>Huruf lebih besar, tombol jelas, dan panduan suara.</span></div></div>
+  </div>
+
+  <div class="action-hub" aria-label="Aksi cepat utama">
+    <button class="action-card danger" onclick="openSOS()"><i class="ti ti-urgent"></i><div><b>Darurat</b><span>Panggil bantuan, dokter, atau keluarga dalam satu langkah.</span></div></button>
+    <button class="action-card" onclick="nav('tele')"><i class="ti ti-video" style="color:var(--b400)"></i><div><b>Konsultasi dokter</b><span>Validasi data AI dengan tenaga medis.</span></div></button>
+    <button class="action-card" onclick="triggerVoiceGuide()"><i class="ti ti-volume" style="color:var(--t400)"></i><div><b>Panduan suara</b><span>Dengarkan instruksi halaman saat ini.</span></div></button>
+  </div>
+
+  <div class="g4">
+    <div class="vcard" onclick="openVitalModal('heart')">
+      <div class="vtop"><div class="vi" style="background:var(--t50)"><i class="ti ti-heartbeat" style="color:var(--t400)"></i></div><span class="pill p-warn">Waspada</span></div>
+      <div><span class="vn">94</span><span class="vu">bpm</span></div>
+      <div class="vl">Detak Jantung</div>
+      <div class="vt" style="color:var(--a400)"><i class="ti ti-trending-up"></i> +6 dari kemarin</div>
+    </div>
+    <div class="vcard" onclick="openVitalModal('bp')">
+      <div class="vtop"><div class="vi" style="background:var(--b50)"><i class="ti ti-activity" style="color:var(--b400)"></i></div><span class="pill p-ok">Normal</span></div>
+      <div><span class="vn">118</span><span class="vu">/76</span></div>
+      <div class="vl">Tekanan Darah</div>
+      <div class="vt" style="color:var(--text3)"><i class="ti ti-minus"></i> Stabil</div>
+    </div>
+    <div class="vcard" onclick="openVitalModal('spo2')">
+      <div class="vtop"><div class="vi" style="background:var(--a50)"><i class="ti ti-droplet" style="color:var(--a400)"></i></div><span class="pill p-ok">Normal</span></div>
+      <div><span class="vn">98</span><span class="vu">%</span></div>
+      <div class="vl">SpO2</div>
+      <div class="vt" style="color:var(--text3)"><i class="ti ti-minus"></i> Stabil</div>
+    </div>
+    <div class="vcard" onclick="openVitalModal('steps')">
+      <div class="vtop"><div class="vi" style="background:var(--c50)"><i class="ti ti-run" style="color:var(--c400)"></i></div><span class="pill p-ok">62%</span></div>
+      <div><span class="vn">6.240</span></div>
+      <div class="vl">Langkah Hari Ini</div>
+      <div class="vt" style="color:var(--t400)"><i class="ti ti-trending-up"></i> Target 10.000</div>
+    </div>
+  </div>
+
+  <div class="g21">
+    <div class="gstack">
+      <div class="card">
+        <div class="ch"><span class="ct">Detak jantung — 24 jam terakhir</span><button class="ca" onclick="nav('hist')">Lihat semua</button></div>
+        <div style="padding:12px 16px">
+          <svg width="100%" height="90" viewBox="0 0 420 90" preserveAspectRatio="none">
+            <defs><linearGradient id="hrg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1D9E75" stop-opacity=".12"/><stop offset="100%" stop-color="#1D9E75" stop-opacity="0"/></linearGradient></defs>
+            <line x1="0" y1="45" x2="420" y2="45" stroke="#FAC775" stroke-width="0.7" stroke-dasharray="3,3" opacity=".7"/>
+            <path d="M0,55 C20,52 40,60 70,54 C100,48 130,64 160,56 C185,50 210,58 240,42 C270,28 295,35 325,39 C355,43 385,30 420,24" fill="none" stroke="#1D9E75" stroke-width="2" stroke-linecap="round"/>
+            <path d="M0,55 C20,52 40,60 70,54 C100,48 130,64 160,56 C185,50 210,58 240,42 C270,28 295,35 325,39 C355,43 385,30 420,24 L420,90 L0,90Z" fill="url(#hrg)"/>
+            <text x="2" y="43" font-size="8" fill="#BA7517">100bpm</text>
+            <text x="0" y="88" font-size="8" fill="#8896A8">00:00</text><text x="170" y="88" font-size="8" fill="#8896A8">12:00</text><text x="375" y="88" font-size="8" fill="#8896A8">24:00</text>
+          </svg>
+        </div>
+        <div class="ch" style="border-top:1px solid var(--border);border-bottom:none"><span class="ct">Rekomendasi AI hari ini</span></div>
+        <div style="padding:12px 16px;display:flex;flex-direction:column;gap:9px">
+          <div style="display:flex;gap:8px"><div style="width:7px;height:7px;border-radius:50%;background:var(--a400);flex-shrink:0;margin-top:5px"></div><span style="font-size:13px;color:var(--text);line-height:1.55">Detak jantung di atas rata-rata sore hari. Pertimbangkan relaksasi atau jalan santai.</span></div>
+          <div style="display:flex;gap:8px"><div style="width:7px;height:7px;border-radius:50%;background:var(--t400);flex-shrink:0;margin-top:5px"></div><span style="font-size:13px;color:var(--text);line-height:1.55">Tekanan darah dan SpO2 dalam rentang ideal. Pertahankan pola hidup saat ini.</span></div>
+          <div style="display:flex;gap:8px"><div style="width:7px;height:7px;border-radius:50%;background:var(--t400);flex-shrink:0;margin-top:5px"></div><span style="font-size:13px;color:var(--text);line-height:1.55">Tambahkan 3.760 langkah lagi untuk mencapai target 10.000 langkah hari ini.</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">Aktivitas mingguan</span></div>
+        <div style="padding:8px 0">
+          <div class="abar"><span class="aday">Sen</span><div class="atrack"><div class="afill" style="width:85%"></div></div><span class="anum">8.520</span></div>
+          <div class="abar"><span class="aday">Sel</span><div class="atrack"><div class="afill" style="width:70%"></div></div><span class="anum">7.010</span></div>
+          <div class="abar"><span class="aday">Rab</span><div class="atrack"><div class="afill" style="width:91%"></div></div><span class="anum">9.100</span></div>
+          <div class="abar"><span class="aday">Kam</span><div class="atrack"><div class="afill" style="width:55%"></div></div><span class="anum">5.490</span></div>
+          <div class="abar"><span class="aday">Jum</span><div class="atrack"><div class="afill" style="width:75%"></div></div><span class="anum">7.480</span></div>
+          <div class="abar"><span class="aday">Sab</span><div class="atrack"><div class="afill" style="width:100%"></div></div><span class="anum">10.200</span></div>
+          <div class="abar"><span class="aday" style="color:var(--t400);font-weight:600">Min</span><div class="atrack"><div class="afill" style="width:62%"></div></div><span class="anum" style="color:var(--t400)">6.240</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gstack">
+      <div class="card">
+        <div class="ch"><span class="ct">Konsultasi mendatang</span><button class="ca" onclick="nav('tele')">Jadwalkan</button></div>
+        <div class="list-row">
+          <div class="da" style="width:38px;height:38px;background:var(--t100);color:var(--t800)">DS</div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">dr. Devi Sari, SpJP</div><div style="font-size:12px;color:var(--text2);margin-top:1px"><i class="ti ti-clock" style="font-size:11px"></i> Hari ini, 15:30</div></div>
+          <button class="btn-sec" style="padding:5px 11px;font-size:12px" onclick="openChat('ds')">Gabung</button>
+        </div>
+        <div class="list-row" style="border-bottom:none">
+          <div class="da" style="width:38px;height:38px;background:var(--c50);color:var(--c600)">BN</div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">dr. Budi Nugraha, SpPD</div><div style="font-size:12px;color:var(--text2);margin-top:1px"><i class="ti ti-clock" style="font-size:11px"></i> Kamis, 09:00</div></div>
+          <span class="pill p-ok">Terjadwal</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">Obat hari ini</span><button class="ca" onclick="openAddMed()">+ Tambah</button></div>
+        <div id="medList">
+          <div class="list-row"><div style="width:32px;height:32px;border-radius:8px;background:var(--b50);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ti-pill" style="color:var(--b400);font-size:15px"></i></div><div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">Amlodipine 5mg</div><div style="font-size:12px;color:var(--text2)">Pagi · 07:00</div></div><div class="med-chk done" onclick="toggleMed(this)"><i class="ti ti-check"></i></div></div>
+          <div class="list-row"><div style="width:32px;height:32px;border-radius:8px;background:var(--b50);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ti-pill" style="color:var(--b400);font-size:15px"></i></div><div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">Metformin 500mg</div><div style="font-size:12px;color:var(--text2)">Siang · 12:00</div></div><div class="med-chk" onclick="toggleMed(this)"></div></div>
+          <div class="list-row" style="border-bottom:none"><div style="width:32px;height:32px;border-radius:8px;background:var(--b50);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ti-pill" style="color:var(--b400);font-size:15px"></i></div><div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">Vitamin D3 1000IU</div><div style="font-size:12px;color:var(--text2)">Malam · 20:00</div></div><div class="med-chk" onclick="toggleMed(this)"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">Status perangkat</span><button class="ca" onclick="toast('Menyinkronisasi semua perangkat...')">Sync</button></div>
+        <div class="list-row"><div class="dev-ico" style="background:var(--t50)"><i class="ti ti-watch" style="color:var(--t400);font-size:16px"></i></div><div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">Smartwatch CS-1</div><div class="online-badge" style="margin-top:2px"><span class="online-dot"></span>Aktif</div></div><div style="text-align:right"><div style="font-size:13px;font-weight:600">87%</div><div style="font-size:11px;color:var(--text2)">Baterai</div></div></div>
+        <div class="list-row"><div class="dev-ico" style="background:var(--b50)"><i class="ti ti-cloud" style="color:var(--b400);font-size:16px"></i></div><div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">Cloud Sync</div><div class="online-badge" style="margin-top:2px"><span class="online-dot"></span>Tersinkronisasi</div></div><div style="text-align:right"><div style="font-size:13px;font-weight:600">2.1 GB</div><div style="font-size:11px;color:var(--text2)">Terpakai</div></div></div>
+        <div class="list-row" style="border-bottom:none"><div class="dev-ico" style="background:var(--c50)"><i class="ti ti-device-mobile" style="color:var(--c400);font-size:16px"></i></div><div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">Aplikasi Mobile</div><div class="online-badge" style="margin-top:2px"><span class="online-dot"></span>Terhubung</div></div><div style="text-align:right"><div style="font-size:13px;font-weight:600">v2.4.1</div><div style="font-size:11px;color:var(--text2)">Versi</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ AI ══════════ -->
+<div class="pg" id="pg-ai">
+  <div class="sec-title">Analisis AI</div>
+  <div class="sec-sub" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <span>Diperbarui 14 menit lalu</span>
+    <span class="privacy-badge"><i class="ti ti-lock" style="font-size:12px"></i> AES-256 Terenkripsi</span>
+    <span class="privacy-badge" style="background:var(--b50);border-color:var(--b100);color:var(--b600)"><i class="ti ti-shield-check" style="font-size:12px"></i> Data lokal & aman</span>
+  </div>
+
+  <div style="background:var(--a50);border:1px solid var(--a100);border-radius:var(--radius);padding:11px 14px;display:flex;align-items:flex-start;gap:9px;margin-bottom:14px">
+    <i class="ti ti-info-circle" style="color:var(--a400);font-size:16px;flex-shrink:0;margin-top:1px"></i>
+    <p style="font-size:12px;color:var(--a600);line-height:1.6"><strong>Penting:</strong> Analisis AI CareSync bersifat informatif dan belum menggantikan diagnosis medis. Selalu konsultasikan temuan ini dengan dokter Anda untuk validasi dan penanganan yang tepat.</p>
+  </div>
+
+  <div class="doctor-verified">
+    <i class="ti ti-user-check"></i>
+    <div><b>Alur validasi dokter ditambahkan</b><p>Setiap insight yang berpotensi menimbulkan salah tafsir diberi label “perlu validasi”, tombol konsultasi, dan ringkasan data agar dokter dapat meninjau konteks sebelum memberi saran.</p></div>
+  </div>
+
+  <div style="background:var(--t50);border:1px solid var(--t100);border-radius:var(--radius-lg);padding:18px;margin-bottom:18px;display:flex;gap:15px;align-items:flex-start">
+    <div style="width:44px;height:44px;border-radius:12px;background:var(--t400);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ti-brain" style="color:#fff;font-size:21px"></i></div>
+    <div><div style="font-size:14px;font-weight:600;color:var(--t800);margin-bottom:5px">Skor kesehatan keseluruhan: 74/100</div><div style="font-size:13px;color:var(--t600);line-height:1.6">CareSync AI menganalisis data wearable Anda secara berkelanjutan. Kondisi umum baik, dengan perhatian khusus pada tingkat stres dan detak jantung istirahat.</div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn-sec" style="font-size:12px;padding:6px 13px" onclick="openAIDetail()">Lihat analisis lengkap</button>
+      <button class="btn-out" style="font-size:12px;padding:6px 13px" onclick="nav('tele');toast('Arahkan ke konsultasi dokter untuk validasi')"><i class="ti ti-stethoscope" style="font-size:12px;vertical-align:-1px"></i> Validasi dengan dokter</button>
+    </div>
+    </div>
+  </div>
+
+  <div style="font-size:14px;font-weight:600;margin-bottom:11px;color:var(--text)">Penilaian risiko</div>
+  <div class="g2" style="margin-bottom:18px">
+    <div class="risk-card" onclick="openRiskModal('kardio')"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:500;color:var(--text)">Kardiovaskular</span><span class="pill p-warn">Sedang</span></div><div class="rbar"><div class="rfill" style="width:42%;background:var(--a400)"></div></div><div style="font-size:20px;font-weight:600;color:var(--text)">42%</div><div style="font-size:12px;color:var(--text2);margin-top:4px;line-height:1.5">Detak istirahat sedikit tinggi 3 hari terakhir.</div></div>
+    <div class="risk-card" onclick="openRiskModal('diabetes')"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:500;color:var(--text)">Diabetes Tipe 2</span><span class="pill p-ok">Rendah</span></div><div class="rbar"><div class="rfill" style="width:18%;background:var(--t400)"></div></div><div style="font-size:20px;font-weight:600;color:var(--text)">18%</div><div style="font-size:12px;color:var(--text2);margin-top:4px;line-height:1.5">Aktivitas fisik mendukung regulasi glukosa.</div></div>
+    <div class="risk-card" onclick="openRiskModal('hipertensi')"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:500;color:var(--text)">Hipertensi</span><span class="pill p-ok">Rendah</span></div><div class="rbar"><div class="rfill" style="width:24%;background:var(--t400)"></div></div><div style="font-size:20px;font-weight:600;color:var(--text)">24%</div><div style="font-size:12px;color:var(--text2);margin-top:4px;line-height:1.5">Tekanan darah terkontrol dengan baik.</div></div>
+    <div class="risk-card" onclick="openRiskModal('stres')"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:500;color:var(--text)">Stres berlebih</span><span class="pill p-warn">Sedang</span></div><div class="rbar"><div class="rfill" style="width:51%;background:var(--a400)"></div></div><div style="font-size:20px;font-weight:600;color:var(--text)">51%</div><div style="font-size:12px;color:var(--text2);margin-top:4px;line-height:1.5">HRV mengindikasikan stres di atas normal.</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="ch"><span class="ct">Rekomendasi personal hari ini</span></div>
+    <div style="padding:13px 16px;display:flex;flex-direction:column;gap:11px">
+      <div style="display:flex;gap:10px"><div style="width:22px;height:22px;border-radius:50%;background:var(--t50);border:1px solid var(--t200);display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:11px;font-weight:600;color:var(--t600)">1</span></div><span style="font-size:13px;color:var(--text);line-height:1.55">Lakukan pernapasan diafragma 10–15 menit untuk menurunkan tingkat stres dan HRV.</span></div>
+      <div style="display:flex;gap:10px"><div style="width:22px;height:22px;border-radius:50%;background:var(--t50);border:1px solid var(--t200);display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:11px;font-weight:600;color:var(--t600)">2</span></div><span style="font-size:13px;color:var(--text);line-height:1.55">Kurangi kafein setelah pukul 14:00 untuk kualitas tidur dan stabilitas detak jantung.</span></div>
+      <div style="display:flex;gap:10px"><div style="width:22px;height:22px;border-radius:50%;background:var(--t50);border:1px solid var(--t200);display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:11px;font-weight:600;color:var(--t600)">3</span></div><span style="font-size:13px;color:var(--text);line-height:1.55">Jadwalkan konsultasi kardiologi dalam 2 minggu ke depan.</span></div>
+      <div style="display:flex;gap:10px"><div style="width:22px;height:22px;border-radius:50%;background:var(--t50);border:1px solid var(--t200);display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:11px;font-weight:600;color:var(--t600)">4</span></div><span style="font-size:13px;color:var(--text);line-height:1.55">Target 8.000 langkah/hari menurunkan risiko kardiovaskular secara signifikan.</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ch"><span class="ct">Kualitas tidur — semalam</span></div>
+    <div style="padding:13px 16px">
+      <div class="g2" style="margin-bottom:12px;gap:8px">
+        <div class="stat"><div class="stat-n">6.8</div><div class="stat-l">jam tidur</div></div>
+        <div class="stat"><div class="stat-n">72%</div><div class="stat-l">efisiensi</div></div>
+        <div class="stat"><div class="stat-n">1.4</div><div class="stat-l">jam deep sleep</div></div>
+        <div class="stat"><div class="stat-n">3×</div><div class="stat-l">terbangun</div></div>
+      </div>
+      <div style="font-size:13px;color:var(--text2);background:var(--bg3);padding:10px 13px;border-radius:9px;line-height:1.6;border:1px solid var(--border)"><i class="ti ti-info-circle" style="color:var(--b400);font-size:14px;vertical-align:-2px;margin-right:4px"></i>Ideal usia Anda: 7–8 jam, efisiensi >80%. Tidur lebih awal 30 menit dapat meningkatkan deep sleep.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TELEMEDICINE ══════════ -->
+<div class="pg" id="pg-tele">
+  <div class="sec-title">Telemedicine</div>
+  <div class="sec-sub">Konsultasi dokter kapan saja, di mana saja</div>
+
+  <div class="g2" style="margin-bottom:18px">
+    <div style="background:var(--t50);border:1px solid var(--t100);border-radius:var(--radius-lg);padding:14px 16px;display:flex;align-items:center;gap:11px">
+      <i class="ti ti-clock" style="color:var(--t400);font-size:22px;flex-shrink:0"></i>
+      <div><div style="font-size:13px;font-weight:600;color:var(--t800)">Konsultasi hari ini</div><div style="font-size:12px;color:var(--t600);margin-top:2px">15:30 — dr. Devi Sari</div></div>
+    </div>
+    <div style="background:var(--b50);border:1px solid var(--b100);border-radius:var(--radius-lg);padding:14px 16px;display:flex;align-items:center;gap:11px;cursor:pointer" onclick="openSchedule()">
+      <i class="ti ti-calendar-plus" style="color:var(--b400);font-size:22px;flex-shrink:0"></i>
+      <div><div style="font-size:13px;font-weight:600;color:var(--b800)">Jadwalkan konsultasi baru</div><div style="font-size:12px;color:var(--b600);margin-top:2px">Pilih dokter &amp; waktu</div></div>
+    </div>
+  </div>
+
+  <div style="font-size:14px;font-weight:600;margin-bottom:11px;color:var(--text)">Dokter tersedia</div>
+  <div class="g2" style="margin-bottom:18px">
+    <div class="doc-card" onclick="openDocDetail('ds')">
+      <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px"><div class="da" style="width:44px;height:44px;background:var(--t100);color:var(--t800)">DS</div><div><div style="font-size:13px;font-weight:600;color:var(--text)">dr. Devi Sari</div><div style="font-size:12px;color:var(--text2);margin-top:1px">Kardiologi · SpJP</div><div class="online-badge" style="margin-top:4px"><span class="online-dot"></span>Online · tunggu ~5 mnt</div></div></div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:11px"><i class="ti ti-star" style="color:#f5a623;font-size:13px;vertical-align:-1px"></i> 4.9 · 312 ulasan</div>
+      <button class="btn-pri" style="width:100%;font-size:13px" onclick="event.stopPropagation();openChat('ds')">Mulai konsultasi</button>
+    </div>
+    <div class="doc-card" onclick="openDocDetail('bn')">
+      <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px"><div class="da" style="width:44px;height:44px;background:var(--b100);color:var(--b800)">BN</div><div><div style="font-size:13px;font-weight:600;color:var(--text)">dr. Budi Nugraha</div><div style="font-size:12px;color:var(--text2);margin-top:1px">Penyakit Dalam · SpPD</div><div class="online-badge" style="margin-top:4px"><span class="online-dot"></span>Online · tunggu ~12 mnt</div></div></div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:11px"><i class="ti ti-star" style="color:#f5a623;font-size:13px;vertical-align:-1px"></i> 4.8 · 245 ulasan</div>
+      <button class="btn-pri" style="width:100%;font-size:13px" onclick="event.stopPropagation();openChat('bn')">Mulai konsultasi</button>
+    </div>
+    <div class="doc-card" onclick="openDocDetail('lw')">
+      <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px"><div class="da" style="width:44px;height:44px;background:var(--c50);color:var(--c600)">LW</div><div><div style="font-size:13px;font-weight:600;color:var(--text)">dr. Linda Wahyuni</div><div style="font-size:12px;color:var(--text2);margin-top:1px">Neurologi · SpN</div><div class="offline-badge" style="margin-top:4px"><span class="offline-dot"></span>Tidak tersedia · besok</div></div></div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:11px"><i class="ti ti-star" style="color:#f5a623;font-size:13px;vertical-align:-1px"></i> 4.7 · 189 ulasan</div>
+      <button class="btn-out" style="width:100%;font-size:13px" onclick="event.stopPropagation();openSchedule()">Jadwalkan besok</button>
+    </div>
+    <div class="doc-card" onclick="openDocDetail('rp')">
+      <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px"><div class="da" style="width:44px;height:44px;background:var(--a50);color:var(--a600)">RP</div><div><div style="font-size:13px;font-weight:600;color:var(--text)">dr. Rini Pratiwi</div><div style="font-size:12px;color:var(--text2);margin-top:1px">Endokrinologi · SpPD-KEMD</div><div class="online-badge" style="margin-top:4px"><span class="online-dot"></span>Online · tunggu ~8 mnt</div></div></div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:11px"><i class="ti ti-star" style="color:#f5a623;font-size:13px;vertical-align:-1px"></i> 4.9 · 401 ulasan</div>
+      <button class="btn-pri" style="width:100%;font-size:13px" onclick="event.stopPropagation();openChat('rp')">Mulai konsultasi</button>
+    </div>
+  </div>
+
+  <div style="font-size:14px;font-weight:600;margin-bottom:11px;color:var(--text)">Riwayat konsultasi</div>
+  <div class="card">
+    <div class="list-row"><div class="da" style="width:38px;height:38px;background:var(--t100);color:var(--t800)">DS</div><div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">dr. Devi Sari · Kardiologi</div><div style="font-size:12px;color:var(--text2)">5 Mei 2026 · 45 menit</div></div><span class="pill p-ok">Selesai</span></div>
+    <div class="list-row"><div class="da" style="width:38px;height:38px;background:var(--b100);color:var(--b800)">BN</div><div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">dr. Budi Nugraha · Penyakit Dalam</div><div style="font-size:12px;color:var(--text2)">28 Apr 2026 · 30 menit</div></div><span class="pill p-ok">Selesai</span></div>
+    <div class="list-row" style="border-bottom:none"><div class="da" style="width:38px;height:38px;background:var(--a50);color:var(--a600)">RP</div><div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">dr. Rini Pratiwi · Endokrinologi</div><div style="font-size:12px;color:var(--text2)">15 Apr 2026 · 60 menit</div></div><span class="pill p-ok">Selesai</span></div>
+  </div>
+</div>
+
+<!-- ══════════ RIWAYAT ══════════ -->
+<div class="pg" id="pg-hist">
+  <div class="sec-title">Riwayat kesehatan</div>
+  <div class="sec-sub" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <span>Data medis pribadi Anda</span>
+    <span class="privacy-badge"><i class="ti ti-lock" style="font-size:12px"></i> AES-256 Terenkripsi</span>
+    <span class="privacy-badge" style="background:var(--b50);border-color:var(--b100);color:var(--b600)"><i class="ti ti-world" style="font-size:12px"></i> Akses global</span>
+  </div>
+
+  <div class="tabs" id="histTabs">
+    <button class="tab on" onclick="filterHist(this,'all')">Semua</button>
+    <button class="tab" onclick="filterHist(this,'heart')">Jantung</button>
+    <button class="tab" onclick="filterHist(this,'bp')">Tek. Darah</button>
+    <button class="tab" onclick="filterHist(this,'spo2')">SpO2</button>
+    <button class="tab" onclick="filterHist(this,'steps')">Aktivitas</button>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="ch"><span class="ct">Tren 7 hari — detak jantung</span></div>
+    <div style="padding:13px 16px">
+      <svg width="100%" height="110" viewBox="0 0 560 110" preserveAspectRatio="none">
+        <line x1="0" y1="20" x2="560" y2="20" stroke="#E2E8F0" stroke-width=".8"/>
+        <line x1="0" y1="55" x2="560" y2="55" stroke="#E2E8F0" stroke-width=".8"/>
+        <line x1="0" y1="90" x2="560" y2="90" stroke="#E2E8F0" stroke-width=".8"/>
+        <text x="2" y="18" font-size="9" fill="#8896A8">100</text><text x="2" y="53" font-size="9" fill="#8896A8">80</text><text x="2" y="88" font-size="9" fill="#8896A8">60</text>
+        <polyline points="50,60 120,55 200,62 280,68 360,48 440,44 510,38" fill="none" stroke="#1D9E75" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="50" cy="60" r="4" fill="#fff" stroke="#1D9E75" stroke-width="2"/>
+        <circle cx="120" cy="55" r="4" fill="#fff" stroke="#1D9E75" stroke-width="2"/>
+        <circle cx="200" cy="62" r="4" fill="#fff" stroke="#1D9E75" stroke-width="2"/>
+        <circle cx="280" cy="68" r="4" fill="#fff" stroke="#1D9E75" stroke-width="2"/>
+        <circle cx="360" cy="48" r="4" fill="#fff" stroke="#1D9E75" stroke-width="2"/>
+        <circle cx="440" cy="44" r="4" fill="#fff" stroke="#1D9E75" stroke-width="2"/>
+        <circle cx="510" cy="38" r="5" fill="#E24B4A" stroke="#fff" stroke-width="2"/>
+        <text x="38" y="108" font-size="9" fill="#8896A8">Sen</text><text x="108" y="108" font-size="9" fill="#8896A8">Sel</text><text x="188" y="108" font-size="9" fill="#8896A8">Rab</text><text x="268" y="108" font-size="9" fill="#8896A8">Kam</text><text x="348" y="108" font-size="9" fill="#8896A8">Jum</text><text x="428" y="108" font-size="9" fill="#8896A8">Sab</text><text x="498" y="108" font-size="9" fill="#8896A8">Min</text>
+      </svg>
+    </div>
+  </div>
+
+  <div id="histList">
+    <div class="hist-item" data-cat="heart" onclick="openVitalModal('heart')"><div class="vi" style="background:var(--t50);border-radius:10px;flex-shrink:0"><i class="ti ti-heartbeat" style="color:var(--t400)"></i></div><div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">Detak Jantung</div><div style="font-size:12px;color:var(--text2);margin-top:1px">Minggu, 12 Mei 2026 · 08:14</div></div><div style="text-align:right"><div style="font-size:14px;font-weight:600;color:var(--text)">94 bpm</div><div style="font-size:11px;color:var(--a400)">Di atas normal</div></div></div>
+    <div class="hist-item" data-cat="bp" onclick="openVitalModal('bp')"><div class="vi" style="background:var(--b50);border-radius:10px;flex-shrink:0"><i class="ti ti-activity" style="color:var(--b400)"></i></div><div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">Tekanan Darah</div><div style="font-size:12px;color:var(--text2);margin-top:1px">Minggu, 12 Mei 2026 · 08:12</div></div><div style="text-align:right"><div style="font-size:14px;font-weight:600;color:var(--text)">118/76</div><div style="font-size:11px;color:var(--t400)">Normal</div></div></div>
+    <div class="hist-item" data-cat="spo2" onclick="openVitalModal('spo2')"><div class="vi" style="background:var(--a50);border-radius:10px;flex-shrink:0"><i class="ti ti-droplet" style="color:var(--a400)"></i></div><div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">SpO2</div><div style="font-size:12px;color:var(--text2);margin-top:1px">Minggu, 12 Mei 2026 · 08:10</div></div><div style="text-align:right"><div style="font-size:14px;font-weight:600;color:var(--text)">98%</div><div style="font-size:11px;color:var(--t400)">Normal</div></div></div>
+    <div class="hist-item" data-cat="steps" onclick="openVitalModal('steps')"><div class="vi" style="background:var(--c50);border-radius:10px;flex-shrink:0"><i class="ti ti-run" style="color:var(--c400)"></i></div><div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">Langkah Kaki</div><div style="font-size:12px;color:var(--text2);margin-top:1px">Sabtu, 11 Mei 2026</div></div><div style="text-align:right"><div style="font-size:14px;font-weight:600;color:var(--text)">10.200</div><div style="font-size:11px;color:var(--t400)">Target tercapai</div></div></div>
+    <div class="hist-item" data-cat="heart" onclick="openVitalModal('heart')"><div class="vi" style="background:var(--t50);border-radius:10px;flex-shrink:0"><i class="ti ti-heartbeat" style="color:var(--t400)"></i></div><div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">Detak Jantung</div><div style="font-size:12px;color:var(--text2);margin-top:1px">Sabtu, 11 Mei 2026 · 07:50</div></div><div style="text-align:right"><div style="font-size:14px;font-weight:600;color:var(--text)">78 bpm</div><div style="font-size:11px;color:var(--t400)">Normal</div></div></div>
+    <div class="hist-item" data-cat="bp" onclick="openVitalModal('bp')" style="margin-bottom:0"><div class="vi" style="background:var(--b50);border-radius:10px;flex-shrink:0"><i class="ti ti-activity" style="color:var(--b400)"></i></div><div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">Tekanan Darah</div><div style="font-size:12px;color:var(--text2);margin-top:1px">Sabtu, 11 Mei 2026 · 07:48</div></div><div style="text-align:right"><div style="font-size:14px;font-weight:600;color:var(--text)">122/80</div><div style="font-size:11px;color:var(--t400)">Normal</div></div></div>
+  </div>
+
+  <!-- International Health Features -->
+  <div style="margin-top:20px">
+    <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:11px;display:flex;align-items:center;gap:7px"><i class="ti ti-world" style="color:var(--b400)"></i>Fitur kesehatan internasional</div>
+    <div class="g2" style="margin-bottom:0">
+      <div class="intl-card" onclick="toast('Fitur: Riwayat medis lintas negara — Segera hadir')">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="width:36px;height:36px;border-radius:10px;background:var(--b50);display:flex;align-items:center;justify-content:center"><i class="ti ti-world-upload" style="color:var(--b400);font-size:17px"></i></div><div style="font-size:13px;font-weight:600;color:var(--text)">Data Medis Lintas Negara</div></div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.5">Bagikan riwayat kesehatan Anda dengan dokter di negara lain secara aman.</div>
+        <div style="margin-top:10px"><span class="pill" style="background:var(--b50);color:var(--b600)">Segera hadir</span></div>
+      </div>
+      <div class="intl-card" onclick="toast('Fitur: Penerjemah medis otomatis — Segera hadir')">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="width:36px;height:36px;border-radius:10px;background:var(--t50);display:flex;align-items:center;justify-content:center"><i class="ti ti-language" style="color:var(--t400);font-size:17px"></i></div><div style="font-size:13px;font-weight:600;color:var(--text)">Penerjemah Medis Otomatis</div></div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.5">Terjemahkan terminologi medis dan resep dokter ke 20+ bahasa.</div>
+        <div style="margin-top:10px"><span class="pill" style="background:var(--t50);color:var(--t600)">Segera hadir</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PROFIL ══════════ -->
+<div class="pg" id="pg-prof">
+  <div class="card" style="margin-bottom:16px">
+    <div style="padding:18px;display:flex;align-items:center;gap:15px">
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--t100);color:var(--t800);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;flex-shrink:0;border:3px solid var(--t200)">AR</div>
+      <div style="flex:1"><div style="font-size:17px;font-weight:600;color:var(--text)">Ahmad Rizki</div><div style="font-size:13px;color:var(--text2);margin-top:2px">ID: CS-2024-00412 · Bergabung Maret 2024</div></div>
+      <button class="btn-sec" onclick="openEditProfile()" style="font-size:12px;padding:7px 13px"><i class="ti ti-edit" style="font-size:13px;vertical-align:-2px"></i> Edit profil</button>
+    </div>
+  </div>
+
+  <div style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px">Informasi medis</div>
+  <div class="g2" style="margin-bottom:18px">
+    <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Usia</div><div style="font-size:14px;font-weight:600;color:var(--text)">38 tahun</div><div style="font-size:12px;color:var(--text2);margin-top:1px">Lahir 14 Feb 1987</div></div>
+    <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Berat / Tinggi</div><div style="font-size:14px;font-weight:600;color:var(--text)">72 kg / 170 cm</div><div style="font-size:12px;color:var(--text2);margin-top:1px">BMI 24.9 — Normal</div></div>
+    <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Golongan darah</div><div style="font-size:14px;font-weight:600;color:var(--text)">O+</div></div>
+    <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Kondisi tercatat</div><div style="font-size:14px;font-weight:600;color:var(--text)">Hipertensi Stg.1</div><div style="font-size:12px;color:var(--text2);margin-top:1px">Sejak Jan 2022</div></div>
+    <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Alergi</div><div style="font-size:14px;font-weight:600;color:var(--text)">Penisilin</div></div>
+    <div class="card" style="padding:14px 16px"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Dokter utama</div><div style="font-size:14px;font-weight:600;color:var(--text)">dr. Devi Sari</div><div style="font-size:12px;color:var(--text2);margin-top:1px">SpJP · Kardiologi</div></div>
+  </div>
+
+  <div style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px">Aksesibilitas</div>
+  <div class="card" style="margin-bottom:18px">
+    <div class="sett-item" onclick="toggleElderlyMode()"><i class="ti ti-accessibility" style="font-size:18px;color:var(--text2)"></i><div style="flex:1"><span style="font-size:13px;color:var(--text)">Mode Lansia</span><div style="font-size:12px;color:var(--text2);margin-top:2px">Font lebih besar, tombol lebih besar, navigasi disederhanakan</div></div><button class="toggle" id="elderlySettingToggle" onclick="event.stopPropagation();toggleElderlyMode()"></button></div>
+    <div class="sett-item"><i class="ti ti-volume" style="font-size:18px;color:var(--text2)"></i><div style="flex:1"><span style="font-size:13px;color:var(--text)">Panduan Suara</span><div style="font-size:12px;color:var(--text2);margin-top:2px">Bacakan instruksi navigasi saat pindah halaman</div></div><button class="toggle" onclick="toggleSetting(this,'Panduan Suara')"></button></div>
+    <div class="sett-item"><i class="ti ti-contrast" style="font-size:18px;color:var(--text2)"></i><div style="flex:1"><span style="font-size:13px;color:var(--text)">Kontras tinggi</span><div style="font-size:12px;color:var(--text2);margin-top:2px">Tingkatkan kontras warna untuk penglihatan kurang baik</div></div><button class="toggle" onclick="toggleSetting(this,'Kontras tinggi')"></button></div>
+  </div>
+
+  <div style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px">Pengaturan &amp; keamanan</div>
+  <div class="card">
+    <div class="sett-item"><i class="ti ti-bell" style="font-size:18px;color:var(--text2)"></i><span style="flex:1;font-size:13px;color:var(--text)">Notifikasi &amp; alert</span><button class="toggle on" onclick="toggleSetting(this,'Notifikasi')"></button></div>
+    <div class="sett-item"><i class="ti ti-watch" style="font-size:18px;color:var(--text2)"></i><span style="flex:1;font-size:13px;color:var(--text)">Sinkronisasi wearable</span><button class="toggle on" onclick="toggleSetting(this,'Sinkronisasi wearable')"></button></div>
+    <div class="sett-item"><i class="ti ti-cloud-lock" style="font-size:18px;color:var(--text2)"></i><span style="flex:1;font-size:13px;color:var(--text)">Cloud backup otomatis</span><button class="toggle on" onclick="toggleSetting(this,'Cloud backup')"></button></div>
+    <div class="sett-item"><i class="ti ti-fingerprint" style="font-size:18px;color:var(--text2)"></i><span style="flex:1;font-size:13px;color:var(--text)">Autentikasi biometrik</span><button class="toggle on" onclick="toggleSetting(this,'Biometrik')"></button></div>
+    <div class="sett-item" onclick="toast('Mengekspor data... File akan siap dalam beberapa saat.')"><i class="ti ti-download" style="font-size:18px;color:var(--text2)"></i><span style="flex:1;font-size:13px;color:var(--text)">Ekspor data riwayat</span><i class="ti ti-chevron-right" style="font-size:14px;color:var(--text3)"></i></div>
+    <div class="sett-item" onclick="toast('Ubah kata sandi: fitur segera hadir.')"><i class="ti ti-lock" style="font-size:18px;color:var(--text2)"></i><span style="flex:1;font-size:13px;color:var(--text)">Ubah kata sandi</span><i class="ti ti-chevron-right" style="font-size:14px;color:var(--text3)"></i></div>
+    <div class="sett-item" onclick="confirmLogout()"><i class="ti ti-logout" style="font-size:18px;color:var(--r400)"></i><span style="flex:1;font-size:13px;color:var(--r400)">Keluar</span><i class="ti ti-chevron-right" style="font-size:14px;color:var(--r400)"></i></div>
+  </div>
+
+  <div style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px">Privasi &amp; data medis</div>
+  <div class="card" style="margin-bottom:18px">
+    <div style="padding:14px 16px;background:var(--t50);border-bottom:1px solid var(--t100);display:flex;align-items:flex-start;gap:10px">
+      <i class="ti ti-shield-check" style="color:var(--t400);font-size:20px;flex-shrink:0;margin-top:1px"></i>
+      <div><div style="font-size:13px;font-weight:600;color:var(--t800);margin-bottom:3px">Data medis Anda terlindungi</div><div style="font-size:12px;color:var(--t600);line-height:1.6">Semua data dienkripsi dengan AES-256. Tidak ada pihak ketiga yang dapat mengakses data Anda tanpa izin eksplisit.</div></div>
+    </div>
+    <div class="sett-item" onclick="toast('Kelola izin akses data — fitur segera hadir')"><i class="ti ti-users" style="font-size:18px;color:var(--text2)"></i><div style="flex:1"><span style="font-size:13px;color:var(--text)">Kelola izin akses data</span><div style="font-size:12px;color:var(--text2);margin-top:1px">Siapa yang dapat melihat data medis Anda</div></div><i class="ti ti-chevron-right" style="font-size:14px;color:var(--text3)"></i></div>
+    <div class="sett-item" onclick="toast('Riwayat akses data — fitur segera hadir')"><i class="ti ti-eye" style="font-size:18px;color:var(--text2)"></i><div style="flex:1"><span style="font-size:13px;color:var(--text)">Riwayat akses data</span><div style="font-size:12px;color:var(--text2);margin-top:1px">Lihat siapa yang telah mengakses data Anda</div></div><i class="ti ti-chevron-right" style="font-size:14px;color:var(--text3)"></i></div>
+    <div class="sett-item" onclick="toast('Hapus data — fitur segera hadir')"><i class="ti ti-trash" style="font-size:18px;color:var(--r400)"></i><span style="flex:1;font-size:13px;color:var(--r400)">Hapus semua data saya</span><i class="ti ti-chevron-right" style="font-size:14px;color:var(--r400)"></i></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- ══ MODALS ══ -->
+<div class="overlay" id="overlay" onclick="handleOverlayClick(event)">
+
+  <!-- CHAT -->
+  <div class="modal" id="modal-chat" style="display:none;width:440px">
+    <div class="mh"><div style="display:flex;align-items:center;gap:10px"><div class="da" id="chatAva" style="width:38px;height:38px;background:var(--t100);color:var(--t800);font-size:13px;font-weight:600">DS</div><div><div class="mc" id="chatName">dr. Devi Sari</div><div style="font-size:12px;color:var(--t400)" id="chatStatus">● Online — Konsultasi aktif</div></div></div><button class="mx" onclick="closeModal()">✕</button></div>
+    <div class="chat-msgs" id="chatMsgs">
+      <div class="msg md"><div class="mb">Halo! Saya sudah menerima ringkasan data kesehatan Anda dari CareSync. Bagaimana perasaan Anda hari ini?</div><div class="mt">15:02</div></div>
+      <div class="msg mm"><div class="mb">Selamat siang, Dokter. Saya merasa sedikit lelah dan detak jantung terasa lebih cepat.</div><div class="mt">15:04</div></div>
+      <div class="msg md"><div class="mb">Saya melihat dari data wearable Anda — detak jantung memang sedikit di atas normal. Apakah ada aktivitas berat atau stres belakangan ini?</div><div class="mt">15:05</div></div>
+    </div>
+    <div class="chat-input-row"><input class="chat-fi" id="chatInput" type="text" placeholder="Ketik pesan..." onkeydown="if(event.key==='Enter')sendMsg()"/><button class="chat-send" onclick="sendMsg()"><i class="ti ti-send"></i></button></div>
+  </div>
+
+  <!-- VITAL DETAIL -->
+  <div class="modal" id="modal-vital" style="display:none">
+    <div class="mh"><span class="mc" id="vTitle">Detail vital</span><button class="mx" onclick="closeModal()">✕</button></div>
+    <div class="mbody" id="vBody"></div>
+  </div>
+
+  <!-- RISK DETAIL -->
+  <div class="modal" id="modal-risk" style="display:none">
+    <div class="mh"><span class="mc" id="rTitle">Detail risiko</span><button class="mx" onclick="closeModal()">✕</button></div>
+    <div class="mbody" id="rBody"></div>
+    <div class="mfooter"><button class="btn-out" style="flex:1" onclick="closeModal()">Tutup</button><button class="btn-pri" style="flex:1" onclick="closeModal();nav('tele');toast('Menghubungkan ke dokter...')">Konsultasikan</button></div>
+  </div>
+
+  <!-- AI DETAIL -->
+  <div class="modal" id="modal-ai" style="display:none">
+    <div class="mh"><span class="mc">Analisis AI lengkap</span><button class="mx" onclick="closeModal()">✕</button></div>
+    <div class="mbody">
+      <div class="g2" style="margin-bottom:14px;gap:8px"><div class="stat"><div class="stat-n" style="color:var(--t400)">74</div><div class="stat-l">skor kesehatan</div></div><div class="stat"><div class="stat-n">14</div><div class="stat-l">hari terpantau</div></div><div class="stat"><div class="stat-n">1.247</div><div class="stat-l">titik data</div></div><div class="stat"><div class="stat-n">3</div><div class="stat-l">anomali</div></div></div>
+      <p style="font-size:13px;color:var(--text);line-height:1.7;margin-bottom:13px">Analisis AI CareSync didasarkan pada 1.247 titik data dari wearable Anda selama 14 hari terakhir. Sistem mendeteksi 3 anomali kecil: peningkatan detak jantung istirahat, variabilitas HRV yang menurun, dan pola tidur yang tidak konsisten.</p>
+      <div style="font-size:13px;color:var(--text2);background:var(--bg3);padding:11px 13px;border-radius:9px;line-height:1.6;border:1px solid var(--border);margin-bottom:10px"><i class="ti ti-info-circle" style="color:var(--b400);font-size:14px;vertical-align:-2px;margin-right:4px"></i>Analisis ini bersifat informatif. Selalu konsultasikan temuan penting dengan dokter Anda.</div>
+      <div style="font-size:13px;color:var(--t600);background:var(--t50);padding:11px 13px;border-radius:9px;line-height:1.6;border:1px solid var(--t200)"><i class="ti ti-stethoscope" style="color:var(--t600);font-size:14px;vertical-align:-2px;margin-right:4px"></i>Status: ringkasan siap dikirim ke dokter untuk validasi klinis.</div>
+    </div>
+    <div class="mfooter"><button class="btn-pri" style="flex:1" onclick="closeModal()">Mengerti</button></div>
+  </div>
+
+  <!-- DOC DETAIL -->
+  <div class="modal" id="modal-doc" style="display:none">
+    <div class="mh"><span class="mc" id="dTitle">Profil dokter</span><button class="mx" onclick="closeModal()">✕</button></div>
+    <div class="mbody" id="dBody"></div>
+    <div class="mfooter" id="dFooter"></div>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div class="modal" id="modal-sched" style="display:none">
+    <div class="mh"><span class="mc">Jadwalkan konsultasi</span><button class="mx" onclick="closeModal()">✕</button></div>
+    <div class="mbody">
+      <div class="form-row"><label class="form-label">Pilih dokter</label><select class="form-select"><option>dr. Devi Sari — Kardiologi</option><option>dr. Budi Nugraha — Penyakit Dalam</option><option>dr. Linda Wahyuni — Neurologi</option><option>dr. Rini Pratiwi — Endokrinologi</option></select></div>
+      <div class="form-row"><label class="form-label">Tanggal</label><input class="form-input" type="date" value="2026-05-14"/></div>
+      <div class="form-row"><label class="form-label">Waktu</label><select class="form-select"><option>09:00</option><option>10:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option></select></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Keluhan utama (opsional)</label><input class="form-input" type="text" placeholder="Contoh: detak jantung tidak normal..."/></div>
+    </div>
+    <div class="mfooter"><button class="btn-out" style="flex:1" onclick="closeModal()">Batal</button><button class="btn-pri" style="flex:1" onclick="confirmSchedule()">Konfirmasi jadwal</button></div>
+  </div>
+
+  <!-- ADD MED -->
+  <div class="modal" id="modal-med" style="display:none">
+    <div class="mh"><span class="mc">Tambah pengingat obat</span><button class="mx" onclick="closeModal()">✕</button></div>
+    <div class="mbody">
+      <div class="form-row"><label class="form-label">Nama obat</label><input class="form-input" id="medName" type="text" placeholder="Contoh: Aspirin 100mg"/></div>
+      <div class="form-row"><label class="form-label">Waktu minum</label><select class="form-select" id="medTime"><option value="Pagi · 07:00">Pagi · 07:00</option><option value="Siang · 12:00">Siang · 12:00</option><option value="Sore · 15:00">Sore · 15:00</option><option value="Malam · 20:00">Malam · 20:00</option></select></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Catatan (opsional)</label><input class="form-input" type="text" placeholder="Contoh: diminum setelah makan"/></div>
+    </div>
+    <div class="mfooter"><button class="btn-out" style="flex:1" onclick="closeModal()">Batal</button><button class="btn-pri" style="flex:1" onclick="saveMed()">Simpan</button></div>
+  </div>
+
+  <!-- EDIT PROFILE -->
+  <div class="modal" id="modal-edit-prof" style="display:none">
+    <div class="mh"><span class="mc">Edit profil</span><button class="mx" onclick="closeModal()">✕</button></div>
+    <div class="mbody">
+      <div class="form-row"><label class="form-label">Nama lengkap</label><input class="form-input" type="text" value="Ahmad Rizki"/></div>
+      <div class="form-row"><label class="form-label">Tanggal lahir</label><input class="form-input" type="date" value="1987-02-14"/></div>
+      <div class="form-row"><label class="form-label">Berat badan (kg)</label><input class="form-input" type="number" value="72"/></div>
+      <div class="form-row"><label class="form-label">Tinggi badan (cm)</label><input class="form-input" type="number" value="170"/></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Nomor HP</label><input class="form-input" type="tel" value="+62812-3456-7890"/></div>
+    </div>
+    <div class="mfooter"><button class="btn-out" style="flex:1" onclick="closeModal()">Batal</button><button class="btn-pri" style="flex:1" onclick="closeModal();toast('Profil berhasil diperbarui ✓')">Simpan perubahan</button></div>
+  </div>
+
+  <!-- SOS -->
+  <div class="modal" id="modal-sos" style="display:none">
+    <div class="mh" style="background:var(--r50);border-bottom-color:var(--r100)"><span class="mc" style="color:var(--r600)">Bantuan darurat</span><button class="mx" onclick="closeModal()">✕</button></div>
+    <div class="mbody">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.6">Pilih tindakan darurat yang Anda butuhkan:</p>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <button style="display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:11px;background:var(--r50);border:1px solid var(--r400);cursor:pointer;text-align:left;width:100%;font-family:inherit;transition:background .15s" onmouseover="this.style.background='var(--r100)'" onmouseout="this.style.background='var(--r50)'" onclick="closeModal();toast('Menghubungi 119 — Ambulans dalam perjalanan...')"><i class="ti ti-ambulance" style="color:var(--r400);font-size:22px;flex-shrink:0"></i><div><div style="font-size:13px;font-weight:600;color:var(--r600)">Panggil ambulans (119)</div><div style="font-size:12px;color:var(--r400);margin-top:1px">Hubungi layanan gawat darurat</div></div></button>
+        <button style="display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:11px;background:var(--b50);border:1px solid var(--b400);cursor:pointer;text-align:left;width:100%;font-family:inherit;transition:background .15s" onmouseover="this.style.background='var(--b100)'" onmouseout="this.style.background='var(--b50)'" onclick="closeModal();openChat('ds')"><i class="ti ti-video" style="color:var(--b400);font-size:22px;flex-shrink:0"></i><div><div style="font-size:13px;font-weight:600;color:var(--b600)">Hubungi dokter sekarang</div><div style="font-size:12px;color:var(--b400);margin-top:1px">Konsultasi darurat via chat</div></div></button>
+        <button style="display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:11px;background:var(--a50);border:1px solid var(--a400);cursor:pointer;text-align:left;width:100%;font-family:inherit;transition:background .15s" onmouseover="this.style.background='var(--a100)'" onmouseout="this.style.background='var(--a50)'" onclick="closeModal();toast('Mengirim lokasi GPS ke kontak darurat...')"><i class="ti ti-map-pin" style="color:var(--a400);font-size:22px;flex-shrink:0"></i><div><div style="font-size:13px;font-weight:600;color:var(--a600)">Kirim lokasi ke keluarga</div><div style="font-size:12px;color:var(--a400);margin-top:1px">Bagikan posisi GPS Anda</div></div></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGOUT -->
+  <div class="modal" id="modal-logout" style="display:none">
+    <div class="mh"><span class="mc">Keluar dari CareSync?</span><button class="mx" onclick="closeModal()">✕</button></div>
+    <div class="mbody"><p style="font-size:13px;color:var(--text2);line-height:1.6">Anda akan keluar dari akun ini. Data kesehatan Anda tetap tersimpan aman di cloud.</p></div>
+    <div class="mfooter"><button class="btn-out" style="flex:1" onclick="closeModal()">Batal</button><button class="btn-danger" style="flex:1" onclick="closeModal();toast('Berhasil keluar. Sampai jumpa!')">Keluar</button></div>
+  </div>
+
+</div>
+
+
+<nav class="mobile-bottom-nav" aria-label="Navigasi utama mobile">
+  <button data-p="dash" class="on" onclick="nav('dash')"><i class="ti ti-layout-dashboard"></i>Beranda</button>
+  <button data-p="ai" onclick="nav('ai')"><i class="ti ti-brain"></i>AI</button>
+  <button data-p="tele" onclick="nav('tele')"><i class="ti ti-video"></i>Dokter</button>
+  <button data-p="hist" onclick="nav('hist')"><i class="ti ti-chart-line"></i>Riwayat</button>
+  <button data-p="prof" onclick="nav('prof')"><i class="ti ti-user"></i>Profil</button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Voice Guide floating button (visible in elderly mode) -->
+<button class="voice-btn" id="voiceBtn" onclick="triggerVoiceGuide()" title="Panduan Suara">
+  <i class="ti ti-volume"></i>
+</button>
+
+</div><!-- /app -->
+
+<script>
+/* ═══════════════════════════════════════════════════
+   CareSync — All functions exposed to window scope
+   ═══════════════════════════════════════════════════ */
+
+/* ── Data ── */
+var doctors = {
+  ds:{name:'dr. Devi Sari',spec:'Kardiologi · SpJP',ava:'DS',bg:'var(--t100)',col:'var(--t800)',rating:'4.9',ulasan:'312',status:'online',tunggu:'~5 mnt',bio:'Spesialis jantung dan pembuluh darah dengan pengalaman 12 tahun. Fokus pada kardiovaskular preventif dan telemedicine.'},
+  bn:{name:'dr. Budi Nugraha',spec:'Penyakit Dalam · SpPD',ava:'BN',bg:'var(--b100)',col:'var(--b800)',rating:'4.8',ulasan:'245',status:'online',tunggu:'~12 mnt',bio:'Internist berpengalaman 15 tahun, spesialisasi metabolik dan komorbiditas kronik.'},
+  lw:{name:'dr. Linda Wahyuni',spec:'Neurologi · SpN',ava:'LW',bg:'var(--c50)',col:'var(--c600)',rating:'4.7',ulasan:'189',status:'offline',tunggu:'besok 09:00',bio:'Neurolog dengan keahlian migrain, gangguan tidur, dan neuropati perifer.'},
+  rp:{name:'dr. Rini Pratiwi',spec:'Endokrinologi · SpPD-KEMD',ava:'RP',bg:'var(--a50)',col:'var(--a600)',rating:'4.9',ulasan:'401',status:'online',tunggu:'~8 mnt',bio:'Spesialis endokrin dengan fokus diabetes, tiroid, dan hormon. Aktif di telemedicine selama 5 tahun.'}
+};
+
+var vitalData = {
+  heart:{title:'Detak Jantung',icon:'ti-heartbeat',icolor:'var(--t400)',ibg:'var(--t50)',val:'94 bpm',status:'Sedikit di atas normal',pill:'p-warn',detail:'Detak jantung rata-rata 94 bpm, sedikit di atas rentang normal (60–90 bpm). Tren meningkat selama 3 hari terakhir. Disarankan istirahat cukup dan kurangi konsumsi kafein.',chart:[72,75,78,80,85,89,94]},
+  bp:{title:'Tekanan Darah',icon:'ti-activity',icolor:'var(--b400)',ibg:'var(--b50)',val:'118/76 mmHg',status:'Normal',pill:'p-ok',detail:'Tekanan darah 118/76 mmHg masuk kategori optimal. Pertahankan pola makan rendah garam dan olahraga rutin.',chart:[120,118,122,116,119,118,118]},
+  spo2:{title:'Saturasi Oksigen (SpO2)',icon:'ti-droplet',icolor:'var(--a400)',ibg:'var(--a50)',val:'98%',status:'Normal',pill:'p-ok',detail:'SpO2 98% dalam rentang normal (95–100%). Fungsi pernapasan baik.',chart:[97,98,98,97,99,98,98]},
+  steps:{title:'Langkah Kaki',icon:'ti-run',icolor:'var(--c400)',ibg:'var(--c50)',val:'6.240 langkah',status:'62% dari target',pill:'p-warn',detail:'Anda sudah berjalan 6.240 langkah hari ini. Tambahkan 3.760 langkah lagi untuk mencapai target 10.000.',chart:[8520,7010,9100,5490,7480,10200,6240]}
+};
+
+var riskData = {
+  kardio:{title:'Risiko Kardiovaskular',pct:42,color:'var(--a400)',pill:'p-warn',label:'Sedang',detail:'Detak jantung istirahat sedikit tinggi selama 3 hari terakhir. Faktor risiko terkontrol namun perlu pemantauan rutin. Disarankan konsultasi kardiologi dalam 2 minggu ke depan.'},
+  diabetes:{title:'Risiko Diabetes Tipe 2',pct:18,color:'var(--t400)',pill:'p-ok',label:'Rendah',detail:'Aktivitas fisik Anda mendukung regulasi glukosa dengan baik. Pertahankan pola makan seimbang dan rutin bergerak.'},
+  hipertensi:{title:'Risiko Hipertensi',pct:24,color:'var(--t400)',pill:'p-ok',label:'Rendah',detail:'Tekanan darah terkontrol dengan baik. Lanjutkan konsumsi obat sesuai resep dan pantau tekanan darah secara berkala.'},
+  stres:{title:'Risiko Stres Berlebih',pct:51,color:'var(--a400)',pill:'p-warn',label:'Sedang',detail:'HRV (Heart Rate Variability) Anda mengindikasikan stres di atas normal. Pertimbangkan meditasi, pernapasan diafragma, dan tidur cukup minimal 7 jam.'}
+};
+
+/* ── Toast ── */
+var toastTimer;
+window.toast = function(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2800);
+};
+
+/* ── Navigation ── */
+window.nav = function(page) {
+  document.querySelectorAll('.pg').forEach(function(p){ p.classList.remove('on'); });
+  var target = document.getElementById('pg-' + page);
+  if (target) target.classList.add('on');
+  document.querySelectorAll('.nl').forEach(function(btn){
+    btn.classList.toggle('on', btn.dataset.p === page);
+  });
+  document.querySelectorAll('.mobile-bottom-nav button').forEach(function(btn){
+    btn.classList.toggle('on', btn.dataset.p === page);
+  });
+  if (target) target.setAttribute('tabindex','-1');
+  hideNotif();
+};
+
+/* ── Overlay / Modal ── */
+function showOverlay() {
+  var ov = document.getElementById('overlay');
+  ov.style.display = 'flex';
+  setTimeout(function(){ ov.style.display = 'flex'; }, 10);
+}
+function hideOverlay() {
+  document.getElementById('overlay').style.display = 'none';
+}
+function showModal(id) {
+  document.querySelectorAll('.modal').forEach(function(m){ m.style.display = 'none'; });
+  var m = document.getElementById(id);
+  if (m) m.style.display = 'block';
+  showOverlay();
+}
+window.closeModal = function() {
+  hideOverlay();
+  document.querySelectorAll('.modal').forEach(function(m){ m.style.display = 'none'; });
+};
+window.handleOverlayClick = function(e) {
+  if (e.target === document.getElementById('overlay')) closeModal();
+};
+
+/* ── Vital modal ── */
+window.openVitalModal = function(key) {
+  var d = vitalData[key];
+  if (!d) return;
+  document.getElementById('vTitle').textContent = d.title;
+  document.getElementById('vBody').innerHTML = '<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">'
+    + '<div style="width:42px;height:42px;border-radius:11px;background:'+d.ibg+';display:flex;align-items:center;justify-content:center"><i class="ti '+d.icon+'" style="color:'+d.icolor+';font-size:20px"></i></div>'
+    + '<div><div style="font-size:22px;font-weight:600;color:var(--text)">'+d.val+'</div><span class="pill '+d.pill+'">'+d.status+'</span></div></div>'
+    + '<p style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:13px">'+d.detail+'</p>'
+    + '<div style="background:var(--bg3);border-radius:10px;padding:12px;border:1px solid var(--border)">'
+    + '<div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px">Tren 7 hari terakhir</div>'
+    + '<div style="display:flex;align-items:flex-end;gap:5px;height:50px">'
+    + d.chart.map(function(v,i){
+        var max = Math.max.apply(null, d.chart);
+        var min = Math.min.apply(null, d.chart);
+        var pct = max===min ? 60 : Math.round(20 + (v-min)/(max-min)*60);
+        var days=['S','S','R','K','J','S','M'];
+        return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">'
+          +'<div style="width:100%;background:'+(i===6?'var(--t400)':'var(--t200)')+';border-radius:3px;height:'+pct+'px"></div>'
+          +'<div style="font-size:9px;color:var(--text3)">'+days[i]+'</div></div>';
+      }).join('')
+    + '</div></div>';
+  showModal('modal-vital');
+};
+
+/* ── Risk modal ── */
+window.openRiskModal = function(key) {
+  var d = riskData[key];
+  if (!d) return;
+  document.getElementById('rTitle').textContent = d.title;
+  document.getElementById('rBody').innerHTML = '<div style="margin-bottom:14px">'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'
+    + '<span style="font-size:28px;font-weight:700;color:var(--text)">'+d.pct+'%</span>'
+    + '<span class="pill '+d.pill+'">'+d.label+'</span></div>'
+    + '<div style="height:10px;background:var(--bg3);border-radius:5px;overflow:hidden"><div style="height:100%;width:'+d.pct+'%;background:'+d.color+';border-radius:5px"></div></div></div>'
+    + '<p style="font-size:13px;color:var(--text2);line-height:1.7">'+d.detail+'</p>';
+  showModal('modal-risk');
+};
+
+/* ── AI Detail ── */
+window.openAIDetail = function() { showModal('modal-ai'); };
+
+/* ── Doctor modal ── */
+window.openDocDetail = function(key) {
+  var d = doctors[key];
+  if (!d) return;
+  document.getElementById('dTitle').textContent = 'Profil ' + d.name;
+  var isOnline = d.status === 'online';
+  document.getElementById('dBody').innerHTML =
+    '<div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:14px">'
+    + '<div style="width:56px;height:56px;border-radius:50%;background:'+d.bg+';color:'+d.col+';display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0">'+d.ava+'</div>'
+    + '<div><div style="font-size:15px;font-weight:600;color:var(--text)">'+d.name+'</div>'
+    + '<div style="font-size:13px;color:var(--text2);margin-top:2px">'+d.spec+'</div>'
+    + '<div class="'+(isOnline?'online':'offline')+'-badge" style="margin-top:5px"><span class="'+(isOnline?'online':'offline')+'-dot"></span>'+(isOnline?'Online · tunggu '+d.tunggu:'Offline · '+d.tunggu)+'</div></div></div>'
+    + '<div style="background:var(--bg3);border-radius:9px;padding:12px;border:1px solid var(--border);margin-bottom:13px">'
+    + '<div style="font-size:12px;color:var(--text3);margin-bottom:4px">Tentang dokter</div>'
+    + '<p style="font-size:13px;color:var(--text);line-height:1.65">'+d.bio+'</p></div>'
+    + '<div style="display:flex;gap:10px">'
+    + '<div class="stat" style="flex:1"><div class="stat-n" style="font-size:18px">⭐ '+d.rating+'</div><div class="stat-l">Rating</div></div>'
+    + '<div class="stat" style="flex:1"><div class="stat-n" style="font-size:18px">'+d.ulasan+'</div><div class="stat-l">Ulasan</div></div></div>';
+  document.getElementById('dFooter').innerHTML = isOnline
+    ? '<button class="btn-out" style="flex:1" onclick="closeModal()">Tutup</button>'
+      + '<button class="btn-pri" style="flex:1" onclick="closeModal();openChat(\''+key+'\')">Mulai konsultasi</button>'
+    : '<button class="btn-out" style="flex:1" onclick="closeModal()">Tutup</button>'
+      + '<button class="btn-sec" style="flex:1" onclick="closeModal();openSchedule()">Jadwalkan</button>';
+  showModal('modal-doc');
+};
+
+/* ── Schedule ── */
+window.openSchedule = function() { showModal('modal-sched'); };
+window.confirmSchedule = function() {
+  closeModal();
+  toast('Konsultasi berhasil dijadwalkan ✓');
+};
+
+/* ── Add Med ── */
+window.openAddMed = function() {
+  document.getElementById('medName').value = '';
+  showModal('modal-med');
+};
+window.saveMed = function() {
+  var name = document.getElementById('medName').value.trim();
+  var time = document.getElementById('medTime').value;
+  if (!name) { toast('Masukkan nama obat terlebih dahulu.'); return; }
+  var list = document.getElementById('medList');
+  var row = document.createElement('div');
+  row.className = 'list-row';
+  row.innerHTML = '<div style="width:32px;height:32px;border-radius:8px;background:var(--b50);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ti-pill" style="color:var(--b400);font-size:15px"></i></div>'
+    + '<div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">'+name+'</div><div style="font-size:12px;color:var(--text2)">'+time+'</div></div>'
+    + '<div class="med-chk" onclick="toggleMed(this)"></div>';
+  list.appendChild(row);
+  closeModal();
+  toast(name + ' berhasil ditambahkan ✓');
+};
+
+/* ── Toggle Med checkbox ── */
+window.toggleMed = function(el) {
+  var isDone = el.classList.toggle('done');
+  el.innerHTML = isDone ? '<i class="ti ti-check"></i>' : '';
+  var medName = el.closest('.list-row').querySelector('[style*="font-weight:500"]');
+  if (medName) toast(isDone ? medName.textContent + ' — sudah diminum ✓' : medName.textContent + ' — dibatalkan');
+};
+
+/* ── Chat ── */
+var currentDoc = 'ds';
+window.openChat = function(key) {
+  currentDoc = key || 'ds';
+  var d = doctors[currentDoc];
+  if (!d) return;
+  document.getElementById('chatAva').textContent = d.ava;
+  document.getElementById('chatAva').style.background = d.bg;
+  document.getElementById('chatAva').style.color = d.col;
+  document.getElementById('chatName').textContent = d.name;
+  document.getElementById('chatStatus').textContent = d.status === 'online' ? '● Online — Konsultasi aktif' : '○ Tidak tersedia';
+  showModal('modal-chat');
+  setTimeout(function(){ var msgs = document.getElementById('chatMsgs'); msgs.scrollTop = msgs.scrollHeight; }, 100);
+};
+
+window.sendMsg = function() {
+  var input = document.getElementById('chatInput');
+  var text = input.value.trim();
+  if (!text) return;
+  var msgs = document.getElementById('chatMsgs');
+  var now = new Date();
+  var time = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  msgs.innerHTML += '<div class="msg mm"><div class="mb">'+escapeHtml(text)+'</div><div class="mt">'+time+'</div></div>';
+  input.value = '';
+  msgs.scrollTop = msgs.scrollHeight;
+  // Simulate doctor typing
+  var typing = document.createElement('div');
+  typing.className = 'msg md';
+  typing.id = 'typing';
+  typing.innerHTML = '<div class="mb typing-wrap"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  msgs.appendChild(typing);
+  msgs.scrollTop = msgs.scrollHeight;
+  var replies = [
+    'Terima kasih informasinya. Saya akan periksa data wearable Anda lebih lanjut.',
+    'Baik, saya mengerti. Apakah ada keluhan lain yang ingin disampaikan?',
+    'Data vital Anda sudah saya cek. Kondisi saat ini masih terpantau aman.',
+    'Saya rekomendasikan untuk istirahat cukup dan minum air putih minimal 2 liter hari ini.',
+    'Jika gejala tidak membaik dalam 24 jam, segera hubungi kami kembali ya.'
+  ];
+  setTimeout(function(){
+    var t = document.getElementById('typing');
+    if (t) t.remove();
+    var reply = replies[Math.floor(Math.random() * replies.length)];
+    msgs.innerHTML += '<div class="msg md"><div class="mb">'+reply+'</div><div class="mt">'+time+'</div></div>';
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 1500);
+};
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ── Notification panel ── */
+var notifVisible = false;
+window.toggleNotif = function() {
+  notifVisible = !notifVisible;
+  document.getElementById('notif-panel').style.display = notifVisible ? 'block' : 'none';
+};
+window.hideNotif = function() {
+  notifVisible = false;
+  document.getElementById('notif-panel').style.display = 'none';
+};
+window.clearNotifs = function() {
+  var dot = document.getElementById('ndot');
+  if (dot) dot.style.display = 'none';
+  hideNotif();
+  toast('Semua notifikasi telah dibaca');
+};
+
+/* ── Toggle settings ── */
+window.toggleSetting = function(el, name) {
+  el.classList.toggle('on');
+  var isOn = el.classList.contains('on');
+  toast(name + (isOn ? ' diaktifkan' : ' dinonaktifkan'));
+};
+
+/* ── Edit Profile ── */
+window.openEditProfile = function() { showModal('modal-edit-prof'); };
+
+/* ── SOS ── */
+window.openSOS = function() { showModal('modal-sos'); };
+
+/* ── Logout ── */
+window.confirmLogout = function() { showModal('modal-logout'); };
+
+/* ── History filter ── */
+window.filterHist = function(btn, cat) {
+  document.querySelectorAll('#histTabs .tab').forEach(function(t){ t.classList.remove('on'); });
+  btn.classList.add('on');
+  document.querySelectorAll('#histList .hist-item').forEach(function(item){
+    item.style.display = (cat === 'all' || item.dataset.cat === cat) ? 'flex' : 'none';
+  });
+};
+
+/* ── Alert close fix ── */
+window.closeAlert = function() {
+  var ab = document.getElementById('alertBox');
+  if (ab) ab.style.display = 'none';
+};
+
+/* ── Close notif on outside click ── */
+document.addEventListener('click', function(e) {
+  var panel = document.getElementById('notif-panel');
+  if (notifVisible && !panel.contains(e.target) && !e.target.closest('.nb')) {
+    hideNotif();
+  }
+});
+
+/* ── Elderly Mode ── */
+var elderlyModeOn = false;
+var voiceEnabled = false;
+
+window.toggleElderlyMode = function() {
+  elderlyModeOn = !elderlyModeOn;
+  document.body.classList.toggle('elderly-mode', elderlyModeOn);
+  var btn = document.getElementById('elderlyToggleBtn');
+  var label = document.getElementById('elderlyToggleLabel');
+  var voiceBtn = document.getElementById('voiceBtn');
+  var settToggle = document.getElementById('elderlySettingToggle');
+  if (elderlyModeOn) {
+    btn.style.background = 'var(--t50)';
+    btn.style.borderColor = 'var(--t200)';
+    btn.querySelector('i').style.color = 'var(--t600)';
+    label.style.color = 'var(--t600)';
+    label.textContent = 'Mode Standar';
+    voiceBtn.classList.add('visible');
+    if (settToggle) settToggle.classList.add('on');
+    toast('Mode Lansia diaktifkan — huruf diperbesar, tombol lebih besar');
+    if ('speechSynthesis' in window) speakText('Mode Lansia diaktifkan. Selamat datang di CareSync.');
+  } else {
+    btn.style.background = '';
+    btn.style.borderColor = '';
+    btn.querySelector('i').style.color = '';
+    label.style.color = '';
+    label.textContent = 'Mode Lansia';
+    voiceBtn.classList.remove('visible');
+    if (settToggle) settToggle.classList.remove('on');
+    toast('Mode Standar diaktifkan');
+  }
+};
+
+function speakText(text) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  var utt = new SpeechSynthesisUtterance(text);
+  utt.lang = 'id-ID';
+  utt.rate = 0.9;
+  utt.pitch = 1;
+  window.speechSynthesis.speak(utt);
+}
+
+window.triggerVoiceGuide = function() {
+  var currentPage = document.querySelector('.pg.on');
+  var id = currentPage ? currentPage.id : '';
+  var guides = {
+    'pg-dash': 'Ini adalah halaman Beranda. Anda dapat melihat data kesehatan terkini, detak jantung, tekanan darah, SpO2, dan langkah kaki Anda.',
+    'pg-ai': 'Ini adalah halaman Analisis AI. Aplikasi menganalisis data kesehatan Anda dan memberikan rekomendasi. Ingat, selalu konsultasikan dengan dokter untuk validasi.',
+    'pg-tele': 'Ini adalah halaman Telemedicine. Anda dapat berkonsultasi dengan dokter secara online kapan saja.',
+    'pg-hist': 'Ini adalah halaman Riwayat Kesehatan. Anda dapat melihat catatan data kesehatan Anda dari waktu ke waktu.',
+    'pg-prof': 'Ini adalah halaman Profil. Anda dapat melihat dan mengubah informasi medis dan pengaturan akun Anda.'
+  };
+  var text = guides[id] || 'Panduan suara CareSync. Navigasi menggunakan tombol di bagian atas layar.';
+  speakText(text);
+  toast('Panduan suara diputar...');
+};
+
+/* ── Navigation with voice announce in elderly mode ── */
+var _originalNav = window.nav;
+window.nav = function(page) {
+  _originalNav(page);
+  if (elderlyModeOn) {
+    var names = { dash:'Beranda', ai:'Analisis AI', tele:'Telemedicine', hist:'Riwayat Kesehatan', prof:'Profil' };
+    if (names[page]) speakText('Halaman ' + names[page]);
+  }
+};
+
+/* ── Init ── */
+nav('dash');
+</script>
+</body>
+</html>

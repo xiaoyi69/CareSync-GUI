@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CareSync — Pusat Pemantauan Pasien Mandiri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+/* ── DESIGN TOKENS (standalone, no host dependency) ────────────────── */
+:root {
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'DM Mono', monospace;
+
+  /* Backgrounds */
+  --bg-primary:   #ffffff;
+  --bg-secondary: #f5f5f2;
+  --bg-tertiary:  #eeede9;
+  --bg-info:      #e6f1fb;
+  --bg-success:   #eaf3de;
+  --bg-warning:   #faeeda;
+  --bg-danger:    #fcebeb;
+
+  /* Text */
+  --text-primary:   #1a1a18;
+  --text-secondary: #5c5c58;
+  --text-tertiary:  #9a9994;
+  --text-info:      #0c447c;
+  --text-success:   #3b6d11;
+  --text-warning:   #854f0b;
+  --text-danger:    #791f1f;
+
+  /* Borders */
+  --border-light:  rgba(0,0,0,.10);
+  --border-medium: rgba(0,0,0,.18);
+  --border-strong: rgba(0,0,0,.28);
+  --border-info:   rgba(12,68,124,.35);
+  --border-success:rgba(59,109,17,.35);
+  --border-warning:rgba(133,79,11,.35);
+  --border-danger: rgba(121,31,31,.35);
+
+  /* Palette (categorical) */
+  --red:    #e24b4a;
+  --amber:  #ef9f27;
+  --green:  #639922;
+  --blue:   #378add;
+  --teal:   #1d9e75;
+
+  /* Radius */
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+
+  /* Nav */
+  --nav-w: 220px;
+  --top-h: 56px;
+}
+
+/* ── RESET & BASE ───────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+button { font-family: var(--font-sans); cursor: pointer; }
+input, select, textarea { font-family: var(--font-sans); }
+
+/* ── LAYOUT ─────────────────────────────────────────────────────────── */
+#app { display: flex; height: 100vh; overflow: hidden; }
+
+/* Sidebar */
+#sidebar {
+  width: var(--nav-w);
+  background: var(--bg-primary);
+  border-right: 0.5px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow-y: auto;
+}
+.logo {
+  padding: 16px;
+  border-bottom: 0.5px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-icon {
+  width: 30px; height: 30px;
+  background: var(--bg-info);
+  border-radius: var(--r-md);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-info);
+  font-size: 17px;
+  flex-shrink: 0;
+}
+.logo-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.logo-sub   { font-size: 10px; color: var(--text-secondary); margin-top: 1px; }
+
+.nav-section {
+  padding: 14px 16px 5px;
+  font-size: 10px;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  font-weight: 500;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 12px;
+  margin: 2px 8px;
+  border-radius: var(--r-md);
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-secondary);
+  transition: background .12s, color .12s;
+  user-select: none;
+}
+.nav-item:hover { background: var(--bg-secondary); color: var(--text-primary); }
+.nav-item.active { background: var(--bg-info); color: var(--text-info); font-weight: 500; }
+.nav-item i { font-size: 17px; flex-shrink: 0; }
+.notify-dot {
+  width: 7px; height: 7px;
+  background: var(--red);
+  border-radius: 50%;
+  margin-left: 4px;
+  display: inline-block;
+  animation: blink-dot 1.5s ease-in-out infinite;
+}
+@keyframes blink-dot { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 14px 16px;
+  border-top: 0.5px solid var(--border-light);
+  display: flex; align-items: center; gap: 10px;
+}
+.avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* Main area */
+#main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+#topbar {
+  height: var(--top-h);
+  background: var(--bg-primary);
+  border-bottom: 0.5px solid var(--border-light);
+  display: flex; align-items: center;
+  padding: 0 20px; gap: 12px;
+  flex-shrink: 0;
+}
+.topbar-title { font-size: 15px; font-weight: 500; flex: 1; }
+
+.sos-btn {
+  background: var(--red);
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: var(--r-md);
+  font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; gap: 6px;
+  animation: sos-pulse 2s ease-in-out infinite;
+}
+.sos-btn:hover { background: #c93a39; }
+@keyframes sos-pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(226,75,74,.45); }
+  50%      { box-shadow: 0 0 0 8px rgba(226,75,74,0); }
+}
+
+#content { flex: 1; overflow-y: auto; padding: 20px; }
+
+/* Pages */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── COMPONENT LIBRARY ──────────────────────────────────────────────── */
+
+/* Cards */
+.card {
+  background: var(--bg-primary);
+  border: 0.5px solid var(--border-light);
+  border-radius: var(--r-lg);
+  padding: 16px;
+}
+.card + .card { margin-top: 16px; }
+
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.card-title {
+  font-size: 13px; font-weight: 500;
+  color: var(--text-primary);
+  display: flex; align-items: center; gap: 7px;
+}
+.card-title i { font-size: 16px; color: var(--text-secondary); }
+
+/* Metric card */
+.metric-card {
+  background: var(--bg-secondary);
+  border-radius: var(--r-md);
+  padding: 14px;
+}
+.metric-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 5px; }
+.metric-val   { font-size: 24px; font-weight: 500; color: var(--text-primary); line-height: 1; }
+.metric-sub   { font-size: 11px; color: var(--text-tertiary); margin-top: 4px; }
+
+/* Grid helpers */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.g4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; }
+
+/* Badges */
+.badge {
+  display: inline-flex; align-items: center;
+  font-size: 11px; font-weight: 500;
+  padding: 3px 8px;
+  border-radius: var(--r-sm);
+}
+.badge-success { background: var(--bg-success); color: var(--text-success); }
+.badge-warning { background: var(--bg-warning); color: var(--text-warning); }
+.badge-danger  { background: var(--bg-danger);  color: var(--text-danger);  }
+.badge-info    { background: var(--bg-info);    color: var(--text-info);    }
+.badge-gray    { background: var(--bg-secondary); color: var(--text-secondary); }
+
+/* Table */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  text-align: left; padding: 8px 12px;
+  font-size: 11px; font-weight: 500;
+  color: var(--text-secondary);
+  border-bottom: 0.5px solid var(--border-light);
+}
+td { padding: 10px 12px; border-bottom: 0.5px solid var(--border-light); color: var(--text-primary); }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: var(--bg-secondary); }
+
+/* Buttons */
+.btn {
+  padding: 8px 14px;
+  border-radius: var(--r-md);
+  font-size: 13px; font-weight: 500;
+  cursor: pointer;
+  border: 0.5px solid var(--border-medium);
+  background: transparent;
+  color: var(--text-primary);
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: background .12s;
+  font-family: var(--font-sans);
+}
+.btn:hover { background: var(--bg-secondary); }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: var(--bg-info); color: var(--text-info); border-color: var(--border-info); }
+.btn-primary:hover { background: #cfe3f7; }
+.btn-danger  { background: var(--bg-danger); color: var(--text-danger); border-color: var(--border-danger); }
+.btn-danger:hover  { background: #f9d8d8; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+/* Form */
+.form-group { margin-bottom: 13px; }
+label {
+  font-size: 12px; color: var(--text-secondary);
+  display: block; margin-bottom: 5px; font-weight: 500;
+}
+input, select, textarea {
+  font-size: 13px;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  border: 0.5px solid var(--border-medium);
+  border-radius: var(--r-md);
+  padding: 8px 10px;
+  width: 100%;
+  font-family: var(--font-sans);
+  outline: none;
+  transition: border-color .12s, box-shadow .12s;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(55,138,221,.12);
+}
+
+/* Alert banners */
+.alert {
+  border-radius: var(--r-md);
+  padding: 11px 14px;
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 13px; margin-bottom: 10px;
+  border-left: 3px solid transparent;
+}
+.alert i { flex-shrink: 0; font-size: 16px; margin-top: 1px; }
+.alert-danger  { background: var(--bg-danger);  color: var(--text-danger);  border-left-color: var(--red);   }
+.alert-warning { background: var(--bg-warning); color: var(--text-warning); border-left-color: var(--amber); }
+.alert-success { background: var(--bg-success); color: var(--text-success); border-left-color: var(--green); }
+.alert-info    { background: var(--bg-info);    color: var(--text-info);    border-left-color: var(--blue);  }
+
+/* Log entries */
+.log-entry {
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--bg-secondary);
+  margin-bottom: 8px;
+  font-size: 12px; color: var(--text-secondary);
+}
+.log-entry strong { color: var(--text-primary); font-weight: 500; }
+
+/* Patient avatar */
+.p-avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; flex-shrink: 0;
+}
+
+/* Heart animation */
+.heartbeat { display: inline-block; animation: hb 1s ease-in-out infinite; }
+@keyframes hb { 0%,100%{transform:scale(1)} 50%{transform:scale(1.28)} }
+
+/* Tabs */
+.tab-bar {
+  display: flex; gap: 2px;
+  border-bottom: 0.5px solid var(--border-light);
+  margin-bottom: 16px;
+}
+.tab {
+  padding: 8px 14px; font-size: 13px;
+  cursor: pointer; color: var(--text-secondary);
+  border-bottom: 2px solid transparent; margin-bottom: -0.5px;
+  font-weight: 500; transition: color .12s;
+}
+.tab:hover { color: var(--text-primary); }
+.tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+/* Pills */
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; padding: 2px 8px;
+  border-radius: 100px;
+  border: 0.5px solid var(--border-light);
+  color: var(--text-secondary);
+  margin-right: 4px; margin-bottom: 4px;
+}
+
+/* AI insight block */
+.ai-card {
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+  background: var(--bg-secondary);
+  margin-bottom: 10px;
+  border-left: 3px solid var(--blue);
+}
+.ai-label {
+  font-size: 10px; font-weight: 600;
+  color: var(--blue); margin-bottom: 5px;
+  display: flex; align-items: center; gap: 4px;
+  text-transform: uppercase; letter-spacing: .05em;
+}
+
+/* Room map */
+.room-cell {
+  border-radius: var(--r-md);
+  padding: 12px 8px; text-align: center;
+}
+
+/* Modal */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.45); z-index: 200;
+  align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg-primary);
+  border-radius: var(--r-xl);
+  padding: 24px;
+  width: 480px; max-width: 95vw;
+  border: 0.5px solid var(--border-light);
+  box-shadow: 0 20px 60px rgba(0,0,0,.15);
+}
+.modal-title { font-size: 15px; font-weight: 600; margin-bottom: 16px; color: var(--text-primary); }
+
+/* Clock */
+#live-clock { font-family: var(--font-mono); font-size: 13px; color: var(--text-secondary); }
+
+/* Section heading */
+.section-heading {
+  font-size: 13px; font-weight: 600;
+  color: var(--text-primary); margin-bottom: 12px;
+}
+
+/* ── ALARM FATIGUE FILTER BAR ───────────────────────────────────── */
+.filter-bar {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg-primary);
+  border: 0.5px solid var(--border-light);
+  border-radius: var(--r-lg);
+  padding: 10px 14px;
+  margin-bottom: 12px;
+}
+.filter-bar-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; white-space: nowrap; }
+.filter-chip {
+  padding: 4px 10px; border-radius: 100px;
+  font-size: 11px; font-weight: 500;
+  border: 0.5px solid var(--border-medium);
+  background: transparent; color: var(--text-secondary);
+  cursor: pointer; transition: all .12s;
+}
+.filter-chip:hover { background: var(--bg-secondary); }
+.filter-chip.active { background: var(--bg-info); color: var(--text-info); border-color: var(--border-info); }
+.filter-chip.chip-danger.active { background: var(--bg-danger); color: var(--text-danger); border-color: var(--border-danger); }
+
+/* ── SELF-MONITORING PATIENT CARD ───────────────────────────────── */
+.self-monitor-card {
+  background: var(--bg-primary);
+  border: 0.5px solid var(--border-light);
+  border-radius: var(--r-lg);
+  padding: 14px;
+  margin-bottom: 10px;
+  transition: box-shadow .12s;
+}
+.self-monitor-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+.self-monitor-card.critical { border-left: 3px solid var(--red); }
+.self-monitor-card.warning  { border-left: 3px solid var(--amber); }
+.self-monitor-card.normal   { border-left: 3px solid var(--green); }
+
+/* ── WORKLOAD INDICATOR ─────────────────────────────────────────── */
+.workload-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--bg-warning); color: var(--text-warning);
+  border: 0.5px solid var(--border-warning);
+  border-radius: var(--r-md); padding: 5px 10px;
+  font-size: 11px; font-weight: 500;
+}
+
+/* ── BPJS INTEGRATION BADGE ─────────────────────────────────────── */
+.integration-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--bg-success); color: var(--text-success);
+  border: 0.5px solid var(--border-success);
+  border-radius: var(--r-md); padding: 3px 9px;
+  font-size: 11px; font-weight: 500;
+}
+.integration-badge.pending {
+  background: var(--bg-warning); color: var(--text-warning);
+  border-color: var(--border-warning);
+}
+
+/* ── MOBILE-FIRST ACTION BUTTON ROW ────────────────────────────── */
+.quick-action-row {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px; margin-bottom: 12px;
+}
+.quick-action-btn {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg-primary);
+  border: 0.5px solid var(--border-light);
+  border-radius: var(--r-lg); padding: 12px 14px;
+  cursor: pointer; transition: background .12s;
+  font-family: var(--font-sans);
+}
+.quick-action-btn:hover { background: var(--bg-secondary); }
+.quick-action-btn i { font-size: 20px; flex-shrink: 0; }
+.quick-action-btn .qa-text { text-align: left; }
+.quick-action-btn .qa-label { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+.quick-action-btn .qa-sub   { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+
+/* ── CRITICAL ONLY BANNER ───────────────────────────────────────── */
+.critical-only-banner {
+  background: var(--bg-info); border: 0.5px solid var(--border-info);
+  border-radius: var(--r-md); padding: 10px 14px;
+  display: flex; align-items: center; gap: 9px;
+  font-size: 12px; color: var(--text-info);
+  margin-bottom: 12px;
+}
+
+/* ── PATIENT SELF-REPORT PANEL ──────────────────────────────────── */
+.self-report-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--bg-secondary);
+  border: 0.5px solid var(--border-light);
+  border-radius: 100px; padding: 2px 8px;
+  font-size: 11px; color: var(--text-secondary);
+}
+
+/* ── SIDEBAR COMPACT MODE ───────────────────────────────────────── */
+.repositioned-banner {
+  margin: 10px 8px;
+  background: linear-gradient(135deg, var(--bg-info), var(--bg-success));
+  border-radius: var(--r-md); padding: 10px 12px;
+  font-size: 11px; color: var(--text-info); line-height: 1.5;
+}
+
+/* ── MOBILE VIEWPORT OPTIMIZATION ──────────────────────────────── */
+@media (max-width: 900px) {
+  :root { --nav-w: 0px; }
+  #sidebar { display: none; }
+  .g4 { grid-template-columns: 1fr 1fr; }
+  .g3 { grid-template-columns: 1fr; }
+  .g2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .g4 { grid-template-columns: 1fr 1fr; }
+  #content { padding: 12px; }
+  .quick-action-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ── SIDEBAR ──────────────────────────────────────────────────── -->
+  <div id="sidebar">
+    <div class="logo">
+      <div class="logo-icon"><i class="ti ti-heart-rate-monitor"></i></div>
+      <div>
+        <div class="logo-title">CareSync</div>
+        <div class="logo-sub">Pemantauan Pasien Mandiri</div>
+      </div>
+    </div>
+
+    <div class="repositioned-banner">
+      <strong style="display:block;margin-bottom:3px">Patient-Centered Monitoring</strong>
+      Nakes hanya terima alert kritis. Pasien memantau mandiri.
+    </div>
+
+    <div class="nav-section">Monitoring</div>
+    <div class="nav-item active" data-page="dashboard"><i class="ti ti-layout-dashboard"></i>Dashboard</div>
+    <div class="nav-item" data-page="emergency"><i class="ti ti-urgent" style="color:var(--red)"></i>Emergency SOS <span class="notify-dot" id="sos-dot" style="display:none"></span></div>
+    <div class="nav-item" data-page="triage"><i class="ti ti-filter-check"></i>Triase Cerdas</div>
+
+    <div class="nav-section">Manajemen</div>
+    <div class="nav-item" data-page="patients"><i class="ti ti-users"></i>Data Pasien</div>
+    <div class="nav-item" data-page="schedule"><i class="ti ti-calendar-event"></i>Jadwal &amp; Kontrol</div>
+    <div class="nav-item" data-page="prescriptions"><i class="ti ti-pill"></i>Resep &amp; Obat</div>
+
+    <div class="nav-section">Analitik</div>
+    <div class="nav-item" data-page="ai"><i class="ti ti-brain"></i>AI Insights</div>
+    <div class="nav-item" data-page="logs"><i class="ti ti-file-description"></i>Log Medis</div>
+
+    <div class="sidebar-footer">
+      <div class="avatar" style="background:var(--bg-info);color:var(--text-info)">DR</div>
+      <div>
+        <div style="font-size:13px;font-weight:500">dr. Rahmat</div>
+        <div style="font-size:11px;color:var(--text-secondary)">Kepala ICU</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MAIN ─────────────────────────────────────────────────────── -->
+  <div id="main">
+
+    <!-- Topbar -->
+    <div id="topbar">
+      <div class="topbar-title" id="page-title">Dashboard Monitoring</div>
+      <span class="workload-pill" title="Beban kerja nakes tinggi — hanya alert kritis yang diteruskan"><i class="ti ti-alert-triangle" style="font-size:13px"></i>Alert Kritis Saja</span>
+      <span class="integration-badge" title="Terintegrasi BPJS Kesehatan"><i class="ti ti-check" style="font-size:12px"></i>BPJS Terhubung</span>
+      <div id="live-clock"></div>
+      <button class="sos-btn" onclick="triggerSOS()"><i class="ti ti-emergency-bed"></i>SOS DARURAT</button>
+    </div>
+
+    <!-- Content area -->
+    <div id="content">
+
+      <!-- ════════════════ DASHBOARD ════════════════ -->
+      <div class="page active" id="page-dashboard">
+
+        <!-- Repositioning notice -->
+        <div class="alert alert-info" style="margin-bottom:12px">
+          <i class="ti ti-info-circle"></i>
+          <div>
+            <strong>Mode: Pemantauan Pasien Mandiri</strong> — Pasien memantau kondisi sendiri via wearable. Nakes hanya menerima notifikasi kondisi <strong>kritis</strong>. Input data dikurangi drastis.
+            <span class="integration-badge" style="margin-left:8px"><i class="ti ti-building-hospital" style="font-size:11px"></i>Sync BPJS &amp; SIM-RS Otomatis</span>
+          </div>
+        </div>
+
+        <!-- Alarm filter bar -->
+        <div class="filter-bar">
+          <span class="filter-bar-label"><i class="ti ti-filter" style="font-size:13px;vertical-align:-2px"></i> Filter Alert:</span>
+          <button class="filter-chip chip-danger active" id="chip-critical" onclick="setAlarmFilter('critical',this)">🔴 Kritis saja</button>
+          <button class="filter-chip" id="chip-warning" onclick="setAlarmFilter('warning',this)">🟡 + Warning</button>
+          <button class="filter-chip" id="chip-all" onclick="setAlarmFilter('all',this)">Semua</button>
+          <span style="margin-left:auto;font-size:11px;color:var(--text-secondary)">
+            <i class="ti ti-bell-off" style="font-size:13px;vertical-align:-2px"></i> Notifikasi rutin dinonaktifkan
+          </span>
+        </div>
+
+        <div id="ews-alerts" style="margin-bottom:4px"></div>
+
+        <div class="g4" style="margin-bottom:16px">
+          <div class="metric-card"><div class="metric-label">Total Pasien Aktif</div><div class="metric-val" id="m-total">24</div><div class="metric-sub">Rawat jalan &amp; inap</div></div>
+          <div class="metric-card"><div class="metric-label">⚠️ Butuh Tindakan</div><div class="metric-val" id="m-critical" style="color:var(--red)">3</div><div class="metric-sub">Alert dikirim ke nakes</div></div>
+          <div class="metric-card"><div class="metric-label">Pantau Mandiri</div><div class="metric-val" id="m-warning" style="color:var(--amber)">5</div><div class="metric-sub">Pasien memantau sendiri</div></div>
+          <div class="metric-card"><div class="metric-label">✅ Kondisi Baik</div><div class="metric-val" id="m-normal" style="color:var(--green)">16</div><div class="metric-sub">Tidak perlu intervensi</div></div>
+        </div>
+
+        <!-- Quick action row (mobile-first) -->
+        <div class="quick-action-row" style="margin-bottom:16px">
+          <button class="quick-action-btn" onclick="document.querySelector('[data-page=emergency]').click()">
+            <i class="ti ti-urgent" style="color:var(--red)"></i>
+            <div class="qa-text"><div class="qa-label">Darurat Aktif</div><div class="qa-sub" id="qa-sos-count">0 SOS masuk</div></div>
+          </button>
+          <button class="quick-action-btn" onclick="document.querySelector('[data-page=triage]').click()">
+            <i class="ti ti-filter-check" style="color:var(--blue)"></i>
+            <div class="qa-text"><div class="qa-label">Triase Cerdas</div><div class="qa-sub">Prioritaskan penanganan</div></div>
+          </button>
+          <button class="quick-action-btn" onclick="document.querySelector('[data-page=schedule]').click()">
+            <i class="ti ti-calendar-event" style="color:var(--teal)"></i>
+            <div class="qa-text"><div class="qa-label">Jadwal Hari Ini</div><div class="qa-sub" id="qa-sched-count">0 jadwal</div></div>
+          </button>
+          <button class="quick-action-btn" onclick="document.querySelector('[data-page=prescriptions]').click()">
+            <i class="ti ti-pill" style="color:var(--amber)"></i>
+            <div class="qa-text"><div class="qa-label">Resep &amp; Obat</div><div class="qa-sub">Sync BPJS otomatis</div></div>
+          </button>
+        </div>
+
+        <div class="g2" style="margin-bottom:16px">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="ti ti-activity-heartbeat"></i>Vital Signs — Kritis &amp; Warning</div>
+              <span class="badge badge-info">● Live</span>
+            </div>
+            <div class="critical-only-banner">
+              <i class="ti ti-shield-check" style="font-size:15px"></i>
+              Hanya pasien kritis &amp; warning ditampilkan — mengurangi alarm fatigue
+            </div>
+            <table>
+              <thead><tr><th>Pasien</th><th>HR (bpm)</th><th>SpO₂ (%)</th><th>Suhu</th><th>Status</th><th></th></tr></thead>
+              <tbody id="vitals-table"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i class="ti ti-chart-line"></i>Trend Detak Jantung (Pasien Kritis)</div></div>
+            <div style="position:relative;height:180px">
+              <canvas id="hrChart" role="img" aria-label="Grafik trend detak jantung pasien">Grafik detak jantung real-time</canvas>
+            </div>
+            <div style="background:var(--bg-warning);border-radius:var(--r-md);padding:9px 12px;margin-top:10px;font-size:12px;color:var(--text-warning);display:flex;gap:6px;align-items:flex-start">
+              <i class="ti ti-info-circle" style="flex-shrink:0"></i>
+              Data wearable hanya valid sebagai <strong>screening awal</strong>. Konfirmasi klinis tetap diperlukan untuk keputusan medis.
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="ti ti-map-pin"></i>Sebaran Status Pasien Per Ruangan</div></div>
+          <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px" id="room-map"></div>
+        </div>
+      </div>
+
+      <!-- ════════════════ EMERGENCY ════════════════ -->
+      <div class="page" id="page-emergency">
+        <div class="alert alert-danger" style="font-size:14px;font-weight:500;padding:14px 18px;margin-bottom:16px;border-radius:var(--r-lg)">
+          <span class="heartbeat"><i class="ti ti-emergency-bed" style="font-size:20px"></i></span>
+          <div>
+            <div>Sistem Pesan Darurat &amp; Respon Cepat</div>
+            <div style="font-size:12px;font-weight:400;opacity:.8;margin-top:2px">Pantau dan tangani kondisi kritis pasien secara real-time</div>
+          </div>
+        </div>
+        <div class="g2" style="margin-bottom:16px">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="ti ti-bell-ringing" style="color:var(--red)"></i>Notifikasi SOS Masuk</div>
+              <span class="badge badge-danger" id="sos-count-badge">0 aktif</span>
+            </div>
+            <div id="sos-list"><div style="text-align:center;padding:28px;color:var(--text-secondary)"><i class="ti ti-mood-happy" style="font-size:28px;display:block;margin-bottom:8px"></i>Tidak ada panggilan darurat aktif</div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i class="ti ti-ambulance"></i>Dispatch Ambulans</div></div>
+            <div class="form-group"><label>Pilih Ambulans</label>
+              <select id="amb-select"><option>AMB-001 — Siap (dr. Budi)</option><option>AMB-002 — Siap (dr. Sari)</option><option>AMB-003 — Dalam Tugas</option></select>
+            </div>
+            <div class="form-group"><label>Lokasi Tujuan</label><input id="amb-dest" value="Jl. Raya Darmo 12, Surabaya" /></div>
+            <div class="form-group"><label>Koordinat GPS</label><input id="amb-coord" value="-7.2575, 112.7521" /></div>
+            <div class="form-group"><label>Catatan Medis Awal</label><textarea id="amb-notes" rows="2" placeholder="Kondisi pasien, tindakan awal..."></textarea></div>
+            <button class="btn btn-danger" onclick="dispatchAmbulance()"><i class="ti ti-ambulance"></i>Kirim Ambulans Sekarang</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="ti ti-list-check"></i>Log Pengiriman Ambulans</div></div>
+          <div id="dispatch-log"><div style="text-align:center;padding:16px;color:var(--text-secondary);font-size:13px">Belum ada log pengiriman</div></div>
+        </div>
+      </div>
+
+      <!-- ════════════════ TRIAGE CERDAS ════════════════ -->
+      <div class="page" id="page-triage">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <div class="section-heading" style="margin:0">Triase Cerdas — Pasien Mandiri</div>
+          <button class="btn btn-sm btn-primary" onclick="renderTriage()"><i class="ti ti-refresh"></i>Refresh</button>
+        </div>
+
+        <div class="alert alert-info" style="margin-bottom:14px">
+          <i class="ti ti-users"></i>
+          <div>
+            <strong>Konsep Patient-Centered:</strong> Pasien rawat jalan memantau kondisi sendiri via wearable &amp; aplikasi. Sistem AI mengklasifikasikan otomatis. <strong>Nakes hanya ditampilkan pasien yang benar-benar butuh tindakan.</strong> Beban input manual diminimalkan.
+          </div>
+        </div>
+
+        <div class="g2" style="margin-bottom:16px">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" style="color:var(--text-danger)"><i class="ti ti-urgent" style="color:var(--red)"></i>Perlu Tindakan Segera</div>
+              <span class="badge badge-danger" id="triage-critical-count">0</span>
+            </div>
+            <div id="triage-critical-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="ti ti-eye" style="color:var(--amber)"></i>Pantau — Laporan Pasien Mandiri</div>
+              <span class="badge badge-warning" id="triage-watch-count">0</span>
+            </div>
+            <div id="triage-watch-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="ti ti-device-mobile-check" style="color:var(--teal)"></i>Status Pemantauan Mandiri Pasien</div>
+            <span class="badge badge-success">Auto-sync wearable</span>
+          </div>
+          <div id="triage-self-monitor-list"></div>
+          <div style="margin-top:14px;padding:12px;background:var(--bg-secondary);border-radius:var(--r-md);font-size:12px;color:var(--text-secondary);line-height:1.6">
+            <strong style="color:var(--text-primary)">Cara kerja pemantauan mandiri:</strong><br>
+            Pasien memakai wearable → data dikirim otomatis ke CareSync → AI analisis → <strong>hanya kondisi abnormal yang notifikasi ke nakes</strong> → tenaga medis lebih fokus pada pasien onsite.
+          </div>
+        </div>
+      </div>
+      <div class="page" id="page-patients">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <div class="section-heading" style="margin:0">Data Pasien</div>
+          <div style="display:flex;gap:8px">
+            <input placeholder="Cari pasien..." style="width:180px;padding:6px 10px;font-size:12px" oninput="filterPatients(this.value)" />
+            <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-patient')"><i class="ti ti-plus"></i>Tambah Pasien</button>
+          </div>
+        </div>
+        <div class="card">
+          <table><thead><tr><th>Pasien</th><th>Usia</th><th>Kamar</th><th>Dokter</th><th>Diagnosa</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="patient-list"></tbody></table>
+        </div>
+      </div>
+
+      <!-- ════════════════ SCHEDULE ════════════════ -->
+      <div class="page" id="page-schedule">
+        <div class="g2">
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i class="ti ti-calendar-plus"></i>Buat Janji Temu</div></div>
+            <div class="form-group"><label>Pilih Pasien</label><select id="sched-patient"></select></div>
+            <div class="form-group"><label>Assign Dokter</label>
+              <select id="sched-doc">
+                <option>dr. Rahmat Hidayat (Kardiologi)</option>
+                <option>dr. Sari Dewi (Penyakit Dalam)</option>
+                <option>dr. Budi Santoso (Neurologi)</option>
+                <option>dr. Eka Putri (Ortopedi)</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Tanggal Kontrol</label><input type="date" id="sched-date" /></div>
+            <div class="form-group"><label>Jam Janji</label><input type="time" id="sched-time" value="09:00" /></div>
+            <div class="form-group"><label>Jenis Kunjungan</label>
+              <select id="sched-type">
+                <option>Kontrol Rutin</option><option>Konsultasi Darurat</option>
+                <option>Tindak Lanjut Lab</option><option>Rawat Inap</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Ruang Periksa</label>
+              <select>
+                <option>Ruang 101 — Kardiologi</option>
+                <option>Ruang 204 — Penyakit Dalam</option>
+                <option>Ruang 305 — Neurologi</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="addSchedule()"><i class="ti ti-calendar-check"></i>Simpan Jadwal</button>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="ti ti-calendar"></i>Jadwal Tersimpan</div>
+              <span class="badge badge-info" id="sched-count-badge">0 jadwal</span>
+            </div>
+            <div id="schedule-list"><div style="text-align:center;padding:28px;color:var(--text-secondary)">Belum ada jadwal</div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-header"><div class="card-title"><i class="ti ti-stethoscope"></i>Ketersediaan Dokter</div></div>
+          <div id="doctor-avail" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px"></div>
+        </div>
+      </div>
+
+      <!-- ════════════════ PRESCRIPTIONS ════════════════ -->
+      <div class="page" id="page-prescriptions">
+
+        <!-- Workload awareness banner -->
+        <div class="alert alert-warning" style="margin-bottom:12px">
+          <i class="ti ti-clock"></i>
+          <div>
+            <strong>Beban kerja nakes diperhatikan.</strong> Resep dari BPJS &amp; SIM-RS disinkronkan otomatis — nakes tidak perlu input ulang. Hanya resep <em>baru non-sistem</em> yang diinput manual.
+            <span class="integration-badge" style="margin-left:8px"><i class="ti ti-refresh" style="font-size:11px"></i>Sync BPJS: 2 menit lalu</span>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <div class="tab active" onclick="switchTab(this,'rx-new')">+ Resep Non-Sistem</div>
+          <div class="tab" onclick="switchTab(this,'rx-list')">Semua Resep Aktif</div>
+          <div class="tab" onclick="switchTab(this,'rx-compliance')">Kepatuhan Minum Obat</div>
+        </div>
+
+        <div class="tab-pane active" id="rx-new">
+          <div class="g2">
+            <div class="card">
+              <div class="card-header"><div class="card-title"><i class="ti ti-pill"></i>Input Resep Manual (Non-Sistem)</div></div>
+              <div class="alert alert-success" style="margin-bottom:12px">
+                <i class="ti ti-building-hospital"></i>
+                <div style="font-size:12px">Resep dari BPJS &amp; SIM-RS RS sudah otomatis tersedia di tab "Semua Resep Aktif". Form ini hanya untuk resep yang belum tercatat di sistem.</div>
+              </div>
+              <div class="form-group"><label>Pilih Pasien</label><select id="rx-patient" onchange="checkDrugInteraction()"></select></div>
+              <div class="form-group"><label>Nama Obat</label><input id="rx-drug" placeholder="Contoh: Amlodipin 5mg" /></div>
+              <div class="form-group"><label>Dosis</label><input id="rx-dose" placeholder="Contoh: 5mg" /></div>
+              <div class="form-group"><label>Frekuensi</label>
+                <select id="rx-freq">
+                  <option>1x sehari</option><option>2x sehari</option>
+                  <option>3x sehari</option><option>Setiap 8 jam</option><option>Sebelum tidur</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Durasi</label>
+                <select id="rx-dur"><option>7 hari</option><option>14 hari</option><option>30 hari</option><option>90 hari</option></select>
+              </div>
+              <div class="form-group"><label>Instruksi Khusus</label><textarea id="rx-note" rows="2" placeholder="Setelah makan, hindari alkohol..."></textarea></div>
+              <button class="btn btn-primary" onclick="addPrescription()"><i class="ti ti-file-check"></i>Buat Resep</button>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title"><i class="ti ti-alert-triangle" style="color:var(--amber)"></i>Drug Interaction Alert</div></div>
+              <div id="drug-alert-area"><div class="alert alert-success"><i class="ti ti-check"></i>Tidak ada interaksi obat terdeteksi</div></div>
+              <div style="margin-top:12px">
+                <div style="font-size:12px;font-weight:500;color:var(--text-secondary);margin-bottom:8px">Obat Aktif Pasien Terpilih</div>
+                <div id="active-meds" style="color:var(--text-secondary);font-size:13px">Pilih pasien untuk melihat obat aktif</div>
+              </div>
+              <div style="margin-top:16px;padding:12px;background:var(--bg-secondary);border-radius:var(--r-md)">
+                <div style="font-size:11px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em">Kepatuhan pasien (self-report)</div>
+                <div style="font-size:13px;color:var(--text-primary)">Pasien melaporkan konsumsi obat via aplikasi — nakes tidak perlu input manual.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="rx-list">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="ti ti-file-text"></i>Semua Resep Aktif</div>
+              <span class="integration-badge"><i class="ti ti-check" style="font-size:11px"></i>Termasuk data BPJS</span>
+            </div>
+            <table><thead><tr><th>Pasien</th><th>Obat</th><th>Dosis</th><th>Frekuensi</th><th>Durasi</th><th>Dokter</th><th>Status</th></tr></thead>
+            <tbody id="rx-table"></tbody></table>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="rx-compliance">
+          <div class="alert alert-info" style="margin-bottom:12px">
+            <i class="ti ti-device-mobile"></i>
+            <div style="font-size:12px">Kepatuhan minum obat dilaporkan <strong>langsung oleh pasien</strong> via aplikasi CareSync. Tenaga farmasi tidak perlu memantau manual — sistem otomatis kirim pengingat ke pasien.</div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i class="ti ti-chart-bar"></i>Laporan Kepatuhan Minum Obat</div></div>
+            <div id="compliance-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════════ AI INSIGHTS ════════════════ -->
+      <div class="page" id="page-ai">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <div class="section-heading" style="margin:0">AI Health Insights &amp; Rekomendasi</div>
+          <button class="btn btn-sm" onclick="renderAI()"><i class="ti ti-refresh"></i>Refresh Analisis</button>
+        </div>
+        <div class="g2" style="margin-bottom:16px">
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i class="ti ti-brain"></i>Ringkasan Analisis AI</div><span class="badge badge-info">Live</span></div>
+            <div id="ai-summary"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i class="ti ti-building-hospital"></i>Rekomendasi Rujukan</div></div>
+            <div id="referral-list"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="ti ti-chart-bar"></i>EWS — Early Warning System Score</div></div>
+          <div style="position:relative;height:200px"><canvas id="ewsChart" role="img" aria-label="EWS score pasien">Early Warning Score per pasien</canvas></div>
+        </div>
+      </div>
+
+      <!-- ════════════════ LOGS ════════════════ -->
+      <div class="page" id="page-logs">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="ti ti-file-description"></i>Log Medis &amp; Audit Trail</div>
+            <button class="btn btn-sm" onclick="clearLogs()"><i class="ti ti-trash"></i>Bersihkan</button>
+          </div>
+          <div id="medical-logs"><div style="text-align:center;padding:24px;color:var(--text-secondary)">Belum ada log</div></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ── MODALS ─────────────────────────────────────────────────────── -->
+<div class="modal-overlay" id="modal-add-patient">
+  <div class="modal">
+    <div class="modal-title">Tambah Pasien Baru</div>
+    <div class="form-group"><label>Nama Lengkap</label><input id="np-name" placeholder="Nama pasien" /></div>
+    <div class="g2">
+      <div class="form-group"><label>Usia (tahun)</label><input id="np-age" type="number" placeholder="Usia" /></div>
+      <div class="form-group"><label>Jenis Kelamin</label><select id="np-gender"><option>Laki-laki</option><option>Perempuan</option></select></div>
+    </div>
+    <div class="form-group"><label>Diagnosa</label><input id="np-diagnosis" placeholder="Diagnosa utama" /></div>
+    <div class="form-group"><label>Ruang / Kamar</label><input id="np-room" placeholder="ICU-01, Bangsal A" /></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+      <button class="btn" onclick="closeModal('modal-add-patient')">Batal</button>
+      <button class="btn btn-primary" onclick="addPatient()">Simpan Pasien</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-sos">
+  <div class="modal" style="border:1.5px solid var(--red)">
+    <div class="modal-title" style="color:var(--red);display:flex;align-items:center;gap:8px">
+      <span class="heartbeat"><i class="ti ti-urgent"></i></span>DARURAT SOS DITERIMA!
+    </div>
+    <div id="sos-modal-content"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+      <button class="btn" onclick="closeModal('modal-sos')">Tutup</button>
+      <button class="btn btn-danger" onclick="dispatchFromSOS()"><i class="ti ti-ambulance"></i>Kirim Ambulans</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── JAVASCRIPT ─────────────────────────────────────────────────── -->
+<script>
+/* ── DATA ─────────────────────────────────────────────────────────── */
+const PATIENTS = [
+  {id:1,name:"Budi Santoso",age:62,gender:"Laki-laki",room:"ICU-01",doctor:"dr. Rahmat",diagnosis:"Infark Miokard",hr:112,spo2:91,temp:38.5,status:"critical",meds:["Aspirin 100mg","Metoprolol 50mg"],ewsScore:8},
+  {id:2,name:"Sri Wahyuni",age:45,gender:"Perempuan",room:"ICU-02",doctor:"dr. Sari",diagnosis:"Pneumonia Berat",hr:98,spo2:93,temp:38.9,status:"critical",meds:["Azithromycin 500mg"],ewsScore:7},
+  {id:3,name:"Ahmad Fauzi",age:38,gender:"Laki-laki",room:"Bangsal A",doctor:"dr. Budi",diagnosis:"Hipertensi",hr:88,spo2:97,temp:36.8,status:"warning",meds:["Amlodipin 5mg","Ramipril 5mg"],ewsScore:4},
+  {id:4,name:"Dewi Rahayu",age:55,gender:"Perempuan",room:"Bangsal B",doctor:"dr. Rahmat",diagnosis:"DM Tipe 2",hr:76,spo2:98,temp:36.5,status:"normal",meds:["Metformin 500mg","Glibenklamid 5mg"],ewsScore:2},
+  {id:5,name:"Hendra Kurniawan",age:29,gender:"Laki-laki",room:"Bangsal A",doctor:"dr. Eka",diagnosis:"Appendisitis",hr:95,spo2:96,temp:37.8,status:"warning",meds:["Ceftriaxone 1g","Metronidazole"],ewsScore:5},
+  {id:6,name:"Ratna Sari",age:67,gender:"Perempuan",room:"ICU-03",doctor:"dr. Sari",diagnosis:"Stroke Iskemik",hr:68,spo2:95,temp:37.2,status:"critical",meds:["Aspirin 80mg","Atorvastatin"],ewsScore:9},
+  {id:7,name:"Eko Prasetyo",age:51,gender:"Laki-laki",room:"Bangsal C",doctor:"dr. Budi",diagnosis:"GERD",hr:72,spo2:99,temp:36.7,status:"normal",meds:["Omeprazole 20mg"],ewsScore:1},
+  {id:8,name:"Lina Mulyani",age:33,gender:"Perempuan",room:"Bangsal B",doctor:"dr. Eka",diagnosis:"Anemia",hr:84,spo2:97,temp:36.9,status:"warning",meds:["Fe Sulfat 325mg"],ewsScore:3},
+];
+
+let schedules = [];
+let prescriptions = [
+  {patient:"Budi Santoso",drug:"Aspirin 100mg",dose:"100mg",freq:"1x sehari",dur:"90 hari",doctor:"dr. Rahmat",taken:true},
+  {patient:"Sri Wahyuni",drug:"Azithromycin 500mg",dose:"500mg",freq:"1x sehari",dur:"7 hari",doctor:"dr. Sari",taken:false},
+  {patient:"Ahmad Fauzi",drug:"Amlodipin 5mg",dose:"5mg",freq:"1x sehari",dur:"30 hari",doctor:"dr. Budi",taken:true},
+  {patient:"Dewi Rahayu",drug:"Metformin 500mg",dose:"500mg",freq:"3x sehari",dur:"30 hari",doctor:"dr. Rahmat",taken:true},
+];
+let dispatchLogs = [];
+let medicalLogs = [];
+let sosList = [];
+let hrHistory = [72,75,78,76,80,82,78,76,112,115,110,108,105];
+let hrChart = null, ewsChart = null;
+let ewsChartInited = false;
+
+/* ── HELPERS ──────────────────────────────────────────────────────── */
+function statusBadge(s){
+  return s==='critical'?'<span class="badge badge-danger">● Kritis</span>'
+       : s==='warning' ?'<span class="badge badge-warning">● Warning</span>'
+       :                '<span class="badge badge-success">● Normal</span>';
+}
+function avatarColors(s){
+  return s==='critical'?'background:#fcebeb;color:#a32d2d'
+       : s==='warning' ?'background:#faeeda;color:#854f0b'
+       :                'background:#eaf3de;color:#3b6d11';
+}
+function initials(name){ return name.split(' ').map(x=>x[0]).join('').slice(0,2); }
+function ts(){ return new Date().toLocaleString('id-ID'); }
+
+function addLog(msg, type='info'){
+  medicalLogs.unshift({msg, type, time:ts()});
+  if(document.getElementById('page-logs').classList.contains('active')) renderLogs();
+}
+
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m=>
+  m.addEventListener('click', e=>{ if(e.target===m) m.classList.remove('open'); })
+);
+
+/* ── NAVIGATION ───────────────────────────────────────────────────── */
+const PAGE_TITLES = {
+  dashboard:'Dashboard Pemantauan Mandiri', emergency:'Sistem Darurat SOS',
+  triage:'Triase Cerdas — Pasien Mandiri',
+  patients:'Data Pasien', schedule:'Jadwal & Kontrol Medis',
+  prescriptions:'Resep & Obat (Sync BPJS)', ai:'AI Insights & Rekomendasi', logs:'Log Medis'
+};
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click', ()=>{
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    item.classList.add('active');
+    const pg = item.dataset.page;
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-'+pg).classList.add('active');
+    document.getElementById('page-title').textContent = PAGE_TITLES[pg]||pg;
+    if(pg==='ai')          { renderAI(); setTimeout(initEWSChart,100); }
+    if(pg==='prescriptions') renderPrescriptions();
+    if(pg==='schedule')      renderSchedule();
+    if(pg==='logs')          renderLogs();
+    if(pg==='patients')      renderPatients();
+    if(pg==='emergency')     { renderSOSList(); renderDispatchLog(); }
+    if(pg==='triage')        renderTriage();
+  });
+});
+
+/* ── DASHBOARD ────────────────────────────────────────────────────── */
+function renderVitals(){
+  let pts = PATIENTS;
+  if(currentAlarmFilter === 'critical') pts = PATIENTS.filter(p => p.status === 'critical');
+  else if(currentAlarmFilter === 'warning') pts = PATIENTS.filter(p => p.status !== 'normal');
+
+  document.getElementById('vitals-table').innerHTML = pts.map(p=>{
+    const hrC = p.status==='critical'?'#e24b4a': p.status==='warning'?'#ef9f27':'#639922';
+    const sC  = p.spo2<94?'#e24b4a': p.spo2<96?'#ef9f27':'#639922';
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div class="p-avatar" style="${avatarColors(p.status)}">${initials(p.name)}</div>
+        <div><div style="font-weight:500">${p.name}</div><div style="font-size:11px;color:var(--text-secondary)">${p.room}</div></div>
+      </div></td>
+      <td><span style="font-weight:500;color:${hrC}">${p.hr} <span class="heartbeat" style="color:${hrC}">♥</span></span></td>
+      <td><span style="font-weight:500;color:${sC}">${p.spo2}%</span></td>
+      <td>${p.temp.toFixed(1)}°C</td>
+      <td>${statusBadge(p.status)}</td>
+      <td><button class="btn btn-sm" onclick="navTo('patients')"><i class="ti ti-eye"></i></button></td>
+    </tr>`;
+  }).join('');
+
+  if(pts.length === 0){
+    document.getElementById('vitals-table').innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-secondary)"><i class="ti ti-circle-check" style="font-size:18px;vertical-align:-2px;color:var(--green)"></i> Tidak ada pasien kritis saat ini</td></tr>`;
+  }
+}
+
+function renderEWSAlerts(){
+  document.getElementById('ews-alerts').innerHTML = PATIENTS
+    .filter(p=>p.status==='critical')
+    .map(p=>`<div class="alert alert-danger">
+      <span class="heartbeat"><i class="ti ti-urgent" style="font-size:16px"></i></span>
+      <div style="flex:1"><strong>${p.name}</strong> — EWS Score: ${p.ewsScore} | HR: ${p.hr} bpm | SpO₂: ${p.spo2}% | <em>${p.diagnosis}</em></div>
+      <button class="btn btn-sm btn-danger" onclick="triggerSOSFor('${p.name}','${p.room}')">Tangani</button>
+    </div>`).join('');
+}
+
+function renderRoomMap(){
+  const rooms = ['ICU-01','ICU-02','ICU-03','Bangsal A','Bangsal B','Bangsal C'];
+  document.getElementById('room-map').innerHTML = rooms.map(r=>{
+    const pts = PATIENTS.filter(p=>p.room===r);
+    const hasCrit = pts.some(p=>p.status==='critical');
+    const hasWarn = pts.some(p=>p.status==='warning');
+    const bg   = hasCrit?'var(--bg-danger)':hasWarn?'var(--bg-warning)':'var(--bg-success)';
+    const tc   = hasCrit?'var(--text-danger)':hasWarn?'var(--text-warning)':'var(--text-success)';
+    return `<div class="room-cell" style="background:${bg}">
+      <div style="font-size:11px;font-weight:600;color:${tc}">${r}</div>
+      <div style="font-size:22px;font-weight:500;color:${tc};margin:4px 0">${pts.length}</div>
+      <div style="font-size:10px;color:${tc}">pasien</div>
+    </div>`;
+  }).join('');
+}
+
+function updateMetrics(){
+  const c = PATIENTS.filter(p=>p.status==='critical').length;
+  const w = PATIENTS.filter(p=>p.status==='warning').length;
+  const n = PATIENTS.filter(p=>p.status==='normal').length;
+  document.getElementById('m-total').textContent   = PATIENTS.length;
+  document.getElementById('m-critical').textContent = c;
+  document.getElementById('m-warning').textContent  = w;
+  document.getElementById('m-normal').textContent   = n;
+}
+
+/* ── HR CHART ─────────────────────────────────────────────────────── */
+function initHRChart(){
+  const ctx = document.getElementById('hrChart');
+  if(!ctx) return;
+  hrChart = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels: hrHistory.map((_,i)=>`-${hrHistory.length-i}m`),
+      datasets:[{
+        label:'HR (bpm)', data:[...hrHistory],
+        borderColor:'#e24b4a', tension:.4,
+        fill:true, backgroundColor:'rgba(226,75,74,.07)',
+        pointRadius:2, borderWidth:2
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        y:{min:50,max:140,ticks:{font:{size:10,family:'DM Mono'}},grid:{color:'rgba(0,0,0,.05)'}},
+        x:{ticks:{font:{size:10}},grid:{display:false}}
+      }
+    }
+  });
+}
+
+/* ── EWS CHART ────────────────────────────────────────────────────── */
+function initEWSChart(){
+  if(ewsChartInited) return;
+  const ctx = document.getElementById('ewsChart');
+  if(!ctx) return;
+  ewsChart = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels: PATIENTS.map(p=>p.name.split(' ')[0]),
+      datasets:[{
+        label:'EWS Score',
+        data: PATIENTS.map(p=>p.ewsScore),
+        backgroundColor: PATIENTS.map(p=>p.ewsScore>=7?'rgba(226,75,74,.8)': p.ewsScore>=4?'rgba(239,159,39,.8)':'rgba(99,153,34,.8)'),
+        borderRadius: 4
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        y:{min:0,max:12,ticks:{font:{size:10}}},
+        x:{ticks:{font:{size:10}}}
+      }
+    }
+  });
+  ewsChartInited = true;
+}
+
+/* ── LIVE VITALS SIMULATION ───────────────────────────────────────── */
+function simulateLive(){
+  PATIENTS.forEach(p=>{
+    p.hr = Math.max(40, Math.min(180, p.hr + Math.floor(Math.random()*6)-3));
+    if(Math.random()<.04) p.spo2 = Math.max(85, Math.min(100, p.spo2+(Math.random()<.5?-1:1)));
+  });
+  hrHistory.push(PATIENTS[0].hr);
+  if(hrHistory.length>15) hrHistory.shift();
+  if(hrChart){
+    hrChart.data.labels = hrHistory.map((_,i)=>`-${hrHistory.length-i}m`);
+    hrChart.data.datasets[0].data = [...hrHistory];
+    hrChart.update('none');
+  }
+  if(document.getElementById('page-dashboard').classList.contains('active')){
+    renderVitals(); renderEWSAlerts();
+  }
+}
+
+/* ── CLOCK ────────────────────────────────────────────────────────── */
+function updateClock(){ document.getElementById('live-clock').textContent = new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' WIB'; }
+
+/* ── PATIENTS ─────────────────────────────────────────────────────── */
+function renderPatients(){
+  document.getElementById('patient-list').innerHTML = PATIENTS.map(p=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div class="p-avatar" style="${avatarColors(p.status)}">${initials(p.name)}</div>
+        <div><div style="font-weight:500">${p.name}</div><div style="font-size:11px;color:var(--text-secondary)">${p.gender}</div></div>
+      </div></td>
+      <td>${p.age} th</td><td>${p.room}</td><td>${p.doctor}</td><td>${p.diagnosis}</td>
+      <td>${statusBadge(p.status)}</td>
+      <td><button class="btn btn-sm" onclick="navTo('schedule')"><i class="ti ti-calendar-plus"></i></button></td>
+    </tr>`).join('');
+}
+
+function filterPatients(v){
+  const q = v.toLowerCase();
+  document.querySelectorAll('#patient-list tr').forEach(r=>{ r.style.display = r.textContent.toLowerCase().includes(q)?'':'none'; });
+}
+
+function addPatient(){
+  const name = document.getElementById('np-name').value.trim();
+  if(!name){ alert('Nama pasien wajib diisi'); return; }
+  const age  = parseInt(document.getElementById('np-age').value)||30;
+  const gender = document.getElementById('np-gender').value;
+  const diag = document.getElementById('np-diagnosis').value||'-';
+  const room = document.getElementById('np-room').value||'Bangsal A';
+  PATIENTS.push({
+    id:PATIENTS.length+1, name, age, gender, room, doctor:'dr. Rahmat',
+    diagnosis:diag, hr:70+Math.floor(Math.random()*30), spo2:95+Math.floor(Math.random()*4),
+    temp:parseFloat((36.5+Math.random()).toFixed(1)), status:'normal', meds:[], ewsScore:1
+  });
+  addLog(`Pasien baru ditambahkan: ${name}`, 'success');
+  renderPatients(); renderVitals(); updateMetrics();
+  document.getElementById('np-name').value='';
+  document.getElementById('np-age').value='';
+  document.getElementById('np-diagnosis').value='';
+  document.getElementById('np-room').value='';
+  closeModal('modal-add-patient');
+}
+
+/* ── SCHEDULE ─────────────────────────────────────────────────────── */
+function populatePatientSelects(){
+  const opts = PATIENTS.map(p=>`<option>${p.name}</option>`).join('');
+  ['sched-patient','rx-patient'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=opts; });
+}
+
+function renderSchedule(){
+  populatePatientSelects();
+  document.getElementById('sched-date').value = new Date().toISOString().split('T')[0];
+  const list = document.getElementById('schedule-list');
+  list.innerHTML = schedules.length
+    ? schedules.map(s=>`<div class="log-entry">
+        <div style="display:flex;justify-content:space-between"><strong>${s.patient}</strong>${statusBadge('normal')}</div>
+        <div style="margin-top:4px">${s.time} · ${s.type} · ${s.doctor}</div>
+        <div style="font-size:11px;color:var(--text-tertiary);margin-top:2px">Tanggal: ${s.date}</div>
+      </div>`).join('')
+    : '<div style="text-align:center;padding:28px;color:var(--text-secondary)">Belum ada jadwal tersimpan</div>';
+  document.getElementById('sched-count-badge').textContent = `${schedules.length} jadwal`;
+
+  const DOCS_AVAIL = ["dr. Rahmat Hidayat","dr. Sari Dewi","dr. Budi Santoso","dr. Eka Putri"];
+  document.getElementById('doctor-avail').innerHTML = DOCS_AVAIL.map((d,i)=>`
+    <div class="metric-card">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:8px">
+        <div class="avatar" style="width:26px;height:26px;background:var(--bg-info);color:var(--text-info);font-size:10px">${d.split(' ')[1][0]}${d.split(' ')[2]?d.split(' ')[2][0]:''}</div>
+        <div style="font-size:12px;font-weight:500;line-height:1.3">${d}</div>
+      </div>
+      <span class="badge ${i<2?'badge-success':'badge-warning'}">${i<2?'Tersedia':'Dalam Sesi'}</span>
+    </div>`).join('');
+}
+
+function addSchedule(){
+  const patient = document.getElementById('sched-patient').value;
+  const doctor  = document.getElementById('sched-doc').value;
+  const date    = document.getElementById('sched-date').value;
+  const time    = document.getElementById('sched-time').value;
+  const type    = document.getElementById('sched-type').value;
+  if(!date){ alert('Pilih tanggal terlebih dahulu'); return; }
+  schedules.push({patient,doctor,date,time,type});
+  addLog(`Jadwal: ${patient} dengan ${doctor} pada ${date} ${time}`);
+  renderSchedule();
+}
+
+/* ── PRESCRIPTIONS ────────────────────────────────────────────────── */
+function renderPrescriptions(){
+  populatePatientSelects();
+  document.getElementById('rx-table').innerHTML = prescriptions.map(rx=>`
+    <tr>
+      <td>${rx.patient}</td>
+      <td><strong>${rx.drug}</strong></td>
+      <td>${rx.dose}</td><td>${rx.freq}</td><td>${rx.dur}</td><td>${rx.doctor}</td>
+      <td><span class="badge badge-success">Aktif</span></td>
+    </tr>`).join('');
+  renderCompliance();
+  checkDrugInteraction();
+}
+
+function addPrescription(){
+  const patient = document.getElementById('rx-patient').value;
+  const drug    = document.getElementById('rx-drug').value.trim();
+  if(!drug){ alert('Nama obat wajib diisi'); return; }
+  const dose  = document.getElementById('rx-dose').value;
+  const freq  = document.getElementById('rx-freq').value;
+  const dur   = document.getElementById('rx-dur').value;
+  prescriptions.push({patient,drug,dose,freq,dur,doctor:'dr. Rahmat',taken:false});
+  addLog(`Resep baru: ${drug} untuk ${patient}`);
+  document.getElementById('rx-drug').value='';
+  document.getElementById('rx-dose').value='';
+  renderPrescriptions();
+}
+
+function checkDrugInteraction(){
+  const pat = document.getElementById('rx-patient');
+  if(!pat) return;
+  const name = pat.value;
+  const pData = PATIENTS.find(p=>p.name===name);
+  const area  = document.getElementById('drug-alert-area');
+  const activeMeds = document.getElementById('active-meds');
+  if(!pData) return;
+  activeMeds.innerHTML = pData.meds.map(m=>`<span class="pill"><i class="ti ti-pill" style="font-size:11px"></i>${m}</span>`).join('') || '<span style="color:var(--text-tertiary)">Tidak ada obat aktif</span>';
+  if(pData.meds.length > 1){
+    area.innerHTML = `<div class="alert alert-warning"><i class="ti ti-alert-triangle"></i><div><strong>Perhatian:</strong> ${pData.name} memiliki ${pData.meds.length} obat aktif. Periksa potensi interaksi sebelum meresepkan obat baru.</div></div>`;
+  } else {
+    area.innerHTML = '<div class="alert alert-success"><i class="ti ti-check"></i>Tidak ada interaksi obat terdeteksi</div>';
+  }
+}
+
+function renderCompliance(){
+  document.getElementById('compliance-list').innerHTML = prescriptions.map((rx,idx)=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:0.5px solid var(--border-light)">
+      <div>
+        <div style="font-size:13px;font-weight:500">${rx.patient}</div>
+        <div style="font-size:12px;color:var(--text-secondary)">${rx.drug} — ${rx.freq}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="badge ${rx.taken?'badge-success':'badge-danger'}">${rx.taken?'✓ Sudah Minum':'✗ Belum Minum'}</span>
+        <button class="btn btn-sm" onclick="toggleCompliance(${idx})">${rx.taken?'Reset':'Tandai Minum'}</button>
+      </div>
+    </div>`).join('');
+}
+
+function toggleCompliance(idx){
+  prescriptions[idx].taken = !prescriptions[idx].taken;
+  addLog(`${prescriptions[idx].patient} — ${prescriptions[idx].drug}: ${prescriptions[idx].taken?'sudah minum obat':'belum minum obat'}`, prescriptions[idx].taken?'success':'warning');
+  renderCompliance();
+}
+
+function switchTab(el, paneId){
+  const bar  = el.closest('.tab-bar');
+  const page = bar.closest('.page');
+  bar.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  page.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(paneId).classList.add('active');
+  if(paneId==='rx-list'||paneId==='rx-compliance') renderPrescriptions();
+}
+
+/* ── EMERGENCY SOS ────────────────────────────────────────────────── */
+function triggerSOS(){
+  const p = PATIENTS[Math.floor(Math.random()*PATIENTS.length)];
+  triggerSOSFor(p.name, p.room);
+}
+
+function triggerSOSFor(name, room){
+  const coord = `-7.${2500+Math.floor(Math.random()*100)}, 112.${7500+Math.floor(Math.random()*100)}`;
+  const sos   = {name, room, coord, time:ts(), id:Date.now()};
+  sosList.unshift(sos);
+  document.getElementById('sos-dot').style.display = 'inline-block';
+  document.getElementById('sos-count-badge').textContent = `${sosList.length} aktif`;
+  document.getElementById('sos-modal-content').innerHTML = `
+    <div class="alert alert-danger"><i class="ti ti-map-pin"></i><div><strong>Pasien:</strong> ${name} &nbsp;|&nbsp; <strong>Ruangan:</strong> ${room}</div></div>
+    <table style="margin-top:12px;font-size:13px;width:100%">
+      <tr><td style="padding:6px;color:var(--text-secondary)">Koordinat GPS</td><td style="padding:6px;font-family:var(--font-mono);font-weight:500">${coord}</td></tr>
+      <tr><td style="padding:6px;color:var(--text-secondary)">Waktu SOS</td><td style="padding:6px">${sos.time}</td></tr>
+    </table>`;
+  document.getElementById('amb-dest').value  = `${room} — RSUD Surabaya`;
+  document.getElementById('amb-coord').value = coord;
+  openModal('modal-sos');
+  renderSOSList();
+  addLog(`🚨 SOS diterima dari ${name} di ${room}`, 'danger');
+}
+
+function renderSOSList(){
+  const el = document.getElementById('sos-list');
+  el.innerHTML = sosList.length
+    ? sosList.map(s=>`<div class="alert alert-danger" style="align-items:flex-start">
+        <span class="heartbeat"><i class="ti ti-urgent"></i></span>
+        <div style="flex:1">
+          <strong>${s.name}</strong>
+          <div style="font-size:12px">${s.room} · ${s.time}</div>
+          <div style="font-size:12px;font-family:var(--font-mono)">${s.coord}</div>
+        </div>
+        <button class="btn btn-sm btn-danger" onclick="dispatchAmbulance()">Kirim Tim</button>
+      </div>`).join('')
+    : '<div style="text-align:center;padding:28px;color:var(--text-secondary)"><i class="ti ti-mood-happy" style="font-size:28px;display:block;margin-bottom:8px"></i>Tidak ada panggilan darurat aktif</div>';
+}
+
+function dispatchAmbulance(){
+  const amb   = document.getElementById('amb-select').value;
+  const dest  = document.getElementById('amb-dest').value;
+  const coord = document.getElementById('amb-coord').value;
+  const notes = document.getElementById('amb-notes').value;
+  const time  = ts();
+  dispatchLogs.unshift({amb,dest,coord,notes,time});
+  addLog(`🚑 Ambulans ${amb.split('—')[0].trim()} dikirim ke ${dest}`, 'danger');
+  renderDispatchLog();
+  closeModal('modal-sos');
+  alert(`✅ Ambulans berhasil dikirim!\n${amb}\nTujuan: ${dest}\nWaktu: ${time}`);
+}
+
+function dispatchFromSOS(){ dispatchAmbulance(); }
+
+function renderDispatchLog(){
+  const el = document.getElementById('dispatch-log');
+  el.innerHTML = dispatchLogs.length
+    ? dispatchLogs.map(d=>`<div class="log-entry">
+        <div style="display:flex;justify-content:space-between"><strong>${d.amb.split('—')[0].trim()}</strong><span style="font-size:11px">${d.time}</span></div>
+        <div style="margin-top:4px">Tujuan: ${d.dest}</div>
+        <div style="font-family:var(--font-mono);font-size:11px;margin-top:2px">GPS: ${d.coord}</div>
+        ${d.notes?`<div style="margin-top:4px;color:var(--text-secondary)">${d.notes}</div>`:''}
+      </div>`).join('')
+    : '<div style="text-align:center;padding:16px;color:var(--text-secondary);font-size:13px">Belum ada log pengiriman</div>';
+}
+
+/* ── AI INSIGHTS ──────────────────────────────────────────────────── */
+function renderAI(){
+  const critical = PATIENTS.filter(p=>p.status==='critical');
+  const warning  = PATIENTS.filter(p=>p.status==='warning');
+  const topEWS   = PATIENTS.reduce((a,b)=>a.ewsScore>b.ewsScore?a:b);
+  const compliance = Math.round(prescriptions.filter(r=>r.taken).length/prescriptions.length*100);
+  const notTaken   = prescriptions.filter(r=>!r.taken).length;
+
+  document.getElementById('ai-summary').innerHTML = [
+    `<div class="ai-card"><div class="ai-label"><i class="ti ti-brain" style="font-size:13px"></i>AI Analysis</div>${critical.length} pasien dalam kondisi kritis. EWS tertinggi: <strong>${topEWS.name}</strong> (skor ${topEWS.ewsScore}).</div>`,
+    `<div class="ai-card"><div class="ai-label"><i class="ti ti-heart-rate-monitor" style="font-size:13px"></i>Vital Signs</div>Rata-rata HR pasien ICU: <strong>${Math.round(PATIENTS.filter(p=>p.room.includes('ICU')).reduce((a,b)=>a+b.hr,0)/Math.max(1,PATIENTS.filter(p=>p.room.includes('ICU')).length))} bpm</strong>. ${warning.length} pasien menunjukkan tren memburuk.</div>`,
+    `<div class="ai-card"><div class="ai-label"><i class="ti ti-pill" style="font-size:13px"></i>Kepatuhan Obat</div>Tingkat kepatuhan: <strong>${compliance}%</strong>. ${notTaken} resep belum dikonfirmasi diminum hari ini.</div>`,
+  ].join('');
+
+  document.getElementById('referral-list').innerHTML = critical.map(p=>`
+    <div class="ai-card" style="margin-bottom:10px">
+      <div class="ai-label"><i class="ti ti-building-hospital" style="font-size:13px"></i>Rujukan — ${p.name}</div>
+      <div><strong>${p.diagnosis}</strong> — EWS ${p.ewsScore}</div>
+      <div style="margin-top:5px;color:var(--text-secondary);font-size:12px">${p.ewsScore>=8?'Rujuk ke RS Tipe A / ICU Tersier segera':'Konsultasi Dokter Spesialis dalam 24 jam'}</div>
+      <div style="margin-top:6px">
+        <span class="pill"><i class="ti ti-building-hospital" style="font-size:11px"></i>RSUD Dr. Soetomo</span>
+        <span class="pill"><i class="ti ti-stethoscope" style="font-size:11px"></i>${p.diagnosis.includes('Stroke')?'Neurologi':'Kardiologi'}</span>
+      </div>
+    </div>`).join('');
+}
+
+/* ── LOGS ─────────────────────────────────────────────────────────── */
+function renderLogs(){
+  const el = document.getElementById('medical-logs');
+  el.innerHTML = medicalLogs.length
+    ? medicalLogs.map(l=>`<div class="log-entry"><div style="display:flex;justify-content:space-between"><strong>${l.msg}</strong><span style="font-size:11px;font-family:var(--font-mono)">${l.time}</span></div></div>`).join('')
+    : '<div style="text-align:center;padding:24px;color:var(--text-secondary)">Belum ada log</div>';
+}
+function clearLogs(){ medicalLogs=[]; renderLogs(); }
+
+/* ── UTIL ─────────────────────────────────────────────────────────── */
+function navTo(pg){ document.querySelector(`[data-page="${pg}"]`).click(); }
+
+/* ── ALARM FILTER ─────────────────────────────────────────────────── */
+let currentAlarmFilter = 'critical';
+
+function setAlarmFilter(level, btn) {
+  currentAlarmFilter = level;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderVitals();
+  addLog(`Filter alert diubah ke: ${level==='critical'?'Kritis saja':level==='warning'?'Kritis + Warning':'Semua'}`, 'info');
+}
+
+/* ── TRIAGE PAGE ──────────────────────────────────────────────────── */
+function renderTriage() {
+  const critical = PATIENTS.filter(p => p.status === 'critical');
+  const warning  = PATIENTS.filter(p => p.status === 'warning');
+  const normal   = PATIENTS.filter(p => p.status === 'normal');
+
+  document.getElementById('triage-critical-count').textContent = critical.length;
+  document.getElementById('triage-watch-count').textContent = warning.length;
+
+  document.getElementById('triage-critical-list').innerHTML = critical.length
+    ? critical.map(p => `
+      <div class="self-monitor-card critical">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+          <div class="p-avatar" style="${avatarColors(p.status)}">${initials(p.name)}</div>
+          <div style="flex:1">
+            <div style="font-weight:500">${p.name}</div>
+            <div style="font-size:11px;color:var(--text-secondary)">${p.room} · ${p.diagnosis}</div>
+          </div>
+          <span class="badge badge-danger">EWS ${p.ewsScore}</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+          <span class="self-report-tag"><i class="ti ti-heart-rate-monitor" style="font-size:11px"></i> HR: ${p.hr} bpm</span>
+          <span class="self-report-tag"><i class="ti ti-droplet" style="font-size:11px"></i> SpO₂: ${p.spo2}%</span>
+          <span class="self-report-tag"><i class="ti ti-temperature" style="font-size:11px"></i> ${p.temp.toFixed(1)}°C</span>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-sm btn-danger" onclick="triggerSOSFor('${p.name}','${p.room}')"><i class="ti ti-urgent"></i>Tangani</button>
+          <button class="btn btn-sm" onclick="navTo('patients')"><i class="ti ti-eye"></i>Detail</button>
+        </div>
+      </div>`).join('')
+    : '<div style="text-align:center;padding:24px;color:var(--text-secondary)"><i class="ti ti-circle-check" style="font-size:28px;display:block;margin-bottom:8px;color:var(--green)"></i>Tidak ada pasien kritis saat ini</div>';
+
+  document.getElementById('triage-watch-list').innerHTML = warning.length
+    ? warning.map(p => `
+      <div class="self-monitor-card warning">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+          <div class="p-avatar" style="${avatarColors(p.status)}">${initials(p.name)}</div>
+          <div style="flex:1">
+            <div style="font-weight:500">${p.name}</div>
+            <div style="font-size:11px;color:var(--text-secondary)">${p.room} · ${p.diagnosis}</div>
+          </div>
+          <span class="badge badge-warning">EWS ${p.ewsScore}</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+          <span class="self-report-tag"><i class="ti ti-heart-rate-monitor" style="font-size:11px"></i> HR: ${p.hr} bpm</span>
+          <span class="self-report-tag"><i class="ti ti-droplet" style="font-size:11px"></i> SpO₂: ${p.spo2}%</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-secondary);background:var(--bg-secondary);border-radius:var(--r-sm);padding:6px 8px">
+          Pasien memantau mandiri — intervensi belum diperlukan
+        </div>
+      </div>`).join('')
+    : '<div style="text-align:center;padding:24px;color:var(--text-secondary)">Tidak ada pasien warning</div>';
+
+  document.getElementById('triage-self-monitor-list').innerHTML = normal.map(p => `
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--border-light)">
+      <div class="p-avatar" style="${avatarColors(p.status)}">${initials(p.name)}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:500">${p.name}</div>
+        <div style="font-size:11px;color:var(--text-secondary)">${p.diagnosis}</div>
+      </div>
+      <span class="badge badge-gray">Pantau mandiri</span>
+      <span style="font-size:11px;color:var(--text-success)">✓ Tidak perlu intervensi</span>
+    </div>`).join('');
+}
+
+/* ── Init ── */
+window.addEventListener('DOMContentLoaded', ()=>{
+  renderVitals();
+  renderEWSAlerts();
+  renderRoomMap();
+  renderPatients();
+  updateMetrics();
+  populatePatientSelects();
+  initHRChart();
+  addLog('Sistem CareSync aktif — semua modul berjalan', 'success');
+  addLog('Monitoring vital signs dimulai', 'info');
+  setInterval(simulateLive,  3000);
+  setInterval(updateClock,   1000);
+  updateClock();
+});
+</script>
+</body>
+</html>
